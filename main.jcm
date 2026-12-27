@@ -7,13 +7,18 @@ mas hmi_fizibilite {
 
     agent tasarim {
         focus: hmi.pano
+        focus: hmi.hesap
+        focus: hmi.katalog
     }
 
     agent tedarik {
         focus: hmi.pano
+        focus: hmi.katalog
     }
 
     workspace hmi {
         artifact pano: hmi.GereksinimPanosu()
+        artifact hesap: hmi.CalculationArtifact()
+        artifact katalog: hmi.CatalogArtifact("data/parcalar.csv")
     }
 }

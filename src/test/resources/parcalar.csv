@@ -1,0 +1,13 @@
+id,tip,inc,genislik,yukseklik,kart_yuku_w,ram_kib,cikis_w,haberlesme,fiyat_usd,sure_gun
+DSP01,ekran,4.3,480,272,3.589,,,,15,14
+DSP02,ekran,5,800,480,5.6,,,,20,14
+DSP03,ekran,7,1024,600,7.6,,,,26,21
+MCU01,islemci,,,,,1024,,,9,14
+MCU02,islemci,,,,,2048,,,13,14
+MCU03,islemci,,,,,4096,,,15,21
+PSU01,guc,,,,,,5,,6,7
+PSU02,guc,,,,,,10,,8,10
+TCH01,dokunmatik,,,,,,,,5,10
+COM01,haberlesme,,,,,,,RS-485,3,7
+COM02,haberlesme,,,,,,,CAN,4,10
+COM03,haberlesme,,,,,,,Wi-Fi,4,14
