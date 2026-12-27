@@ -3,7 +3,7 @@
 HMI kartının fizibilite aşamasında tasarımcıya destek olan JaCaMo + Gemini uygulaması.
 Gemini kullanıcıyı anlar ve metin yazar; kararları üç BDI ajanı kurallarla verir.
 
-**Durum:** Akış tarayıcıda ve terminalde uçtan uca çalışıyor: gereksinim → tasarım → tedarik → öneri → onay → rapor. Bütçe veya süre aşılırsa tasarım ajanı bir küçük ekranı kendisi dener. Gemini henüz yok.
+**Durum:** Akış tarayıcıda ve terminalde uçtan uca çalışıyor: gereksinim → tasarım → tedarik → öneri → onay → rapor. Bütçe veya süre aşılırsa tasarım ajanı bir küçük ekranı kendisi dener. Uygulama açıkken `data/parcalar.csv` değişirse tasarım kendiliğinden yeniden kontrol edilir. Gemini henüz yok.
 
 ## Çalıştırma
 
@@ -37,6 +37,8 @@ Mesajlar:  tasarla(Rev)
            oneri(Rev, Inc, Parcalar, Maliyet, Sure)
            alternatif(Rev, Inc, Parcalar, Maliyet, Sure)
            Tasarım ajanı cozum_yok mesajını gereksinim ajanına da iletir, alternatif varsa ardından yollar.
+           alternatif_yok(Rev)   hiçbir küçük ekran da uymadı
+           tablo_degisti(Surum)   tedarikten gereksinime; tasarım yeni Rev ile yeniden kontrol edilir
            Neden, parca_sec'in Durum değeridir (metin): "butce_asimi", "sure_asimi", "parca_yok"
 
 Kullanıcı: mesaj(Metin) sinyali   (TerminalArtifact ve UiArtifact'ten gelir)
@@ -49,7 +51,8 @@ Dil:       anla(Metin, -Niyet, -Alanlar)   Niyet: "bilgi", "onay", "ret", "anlas
 Hesap:     hesapla_ram(Gen, Yuk, -MinRam)
            hesapla_guc(KartYuku, -MinGuc)
 
-Katalog:   ekran_bilgisi(Inc, -Gen, -Yuk, -KartYuku)
+Katalog:   katalog_surumu(N)   tablo değiştikçe artar; tablo bozuksa katalog_hatasi(Metin) sinyali gelir, eskisi kullanılır
+           ekran_bilgisi(Inc, -Gen, -Yuk, -KartYuku)
            kucuk_ekran(Inc, -KucukInc)   daha küçüğü yoksa 0
            parca_sec(Inc, MinRam, MinGuc, Haberlesme, Butce, Sure, -Durum, -Parcalar, -Maliyet, -SureGun)
            Durum: "uygun", "butce_asimi", "sure_asimi", "parca_yok"   (- ile başlayanlar sonuçtur)
