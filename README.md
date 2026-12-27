@@ -20,7 +20,8 @@ Testler: `./gradlew test`. `AkisTest` uygulamayı `data/parcalar.csv` ile gerçe
 
 ## Görevler
 
-Arayüz, parça tablosu, test ve sunum: [ARKADAS_GOREVLERI.md](ARKADAS_GOREVLERI.md)
+- Gemini bağlantısı, parça tablosu, senaryo testleri ve sunum: [ARKADAS_GOREVLERI.md](ARKADAS_GOREVLERI.md)
+- Arayüz tarifi: [docs/ARAYUZ.md](docs/ARAYUZ.md)
 
 ## Ortak sözleşme
 
@@ -41,6 +42,7 @@ Mesajlar:  tasarla(Rev)
 Kullanıcı: goster(Metin), dinle, mesaj(Metin) sinyali   (şimdi TerminalArtifact, sonra UiArtifact)
 
 Dil:       anla(Metin, -Niyet, -Alanlar)   Niyet: "bilgi", "onay", "ret", "anlasilmadi"
+           anla_kuralli, soru_yaz, gerekce_yaz: Gemini göreviyle gelecek, tarifi görev dosyasında
            Alanlar: [["ekran", 4.3], ["butce", 50]]; adlar: kullanim, ekran, butce, sure, besleme, haberlesme
 
 Hesap:     hesapla_ram(Gen, Yuk, -MinRam)
@@ -50,7 +52,7 @@ Katalog:   ekran_bilgisi(Inc, -Gen, -Yuk, -KartYuku)
            parca_sec(Inc, MinRam, MinGuc, Haberlesme, Butce, Sure, -Durum, -Parcalar, -Maliyet, -SureGun)
            Durum: "uygun", "butce_asimi", "sure_asimi", "parca_yok"   (- ile başlayanlar sonuçtur)
 
-Arayüz:    GET /durum, POST /mesaj   (JSON biçimi görev dosyasında)
+Arayüz:    GET /durum, POST /mesaj   (JSON biçimi docs/ARAYUZ.md içinde)
 ```
 
 ## Kurallar

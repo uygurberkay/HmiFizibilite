@@ -20,9 +20,11 @@ class AkisTest {
     @BeforeEach
     void baslat() throws Exception {
         new File("log").mkdirs();
-        surec = new ProcessBuilder(Path.of(System.getProperty("java.home"), "bin", "java").toString(),
+        ProcessBuilder uygulama = new ProcessBuilder(Path.of(System.getProperty("java.home"), "bin", "java").toString(),
             "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-cp", System.getProperty("java.class.path"),
-            "jacamo.infra.JaCaMoLauncher", "main.jcm").redirectErrorStream(true).start();
+            "jacamo.infra.JaCaMoLauncher", "main.jcm").redirectErrorStream(true);
+        uygulama.environment().remove("GEMINI_API_KEY"); // test her bilgisayarda internetsiz ve aynı çalışsın
+        surec = uygulama.start();
         cikti = new BufferedReader(new InputStreamReader(surec.getInputStream(), StandardCharsets.UTF_8));
         girdi = new PrintStream(surec.getOutputStream(), true, StandardCharsets.UTF_8);
         bekle("Merhaba", 40);
