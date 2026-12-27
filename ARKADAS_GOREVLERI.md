@@ -118,8 +118,8 @@ Projenin en önemli iki parçasından biri. Şu an kullanıcının cümlesini ku
 
 | Dosya | Ne yapacaksın |
 |---|---|
-| `src/env/hmi/GeminiIstemcisi.java` | Yeni. API çağrısı ve yanıtın çözülmesi. JaCaMo kodu içermez |
-| `src/env/hmi/LlmArtifact.java` | Aşağıdaki operasyonları ekle |
+| `src/env/hmi/GeminiIstemcisi.java` | Yeni. `DilModeli` arayüzünü uygular: API çağrısı, yanıtın çözülmesi, kontroller. JaCaMo kodu içermez |
+| `src/env/hmi/LlmArtifact.java` | Yalnızca `modelAc()` metodu: anahtar varsa `GeminiIstemcisi` döndürür, yoksa `null` |
 | `src/test/java/hmi/GeminiIstemcisiTest.java` | Yeni. İnternetsiz testler |
 
 JSON için Gson hazır, `build.gradle` dosyasını değiştirmen gerekmez. Başka dosyaya dokunma. Ajan dosyaları (`.asl`) ve `main.jcm` ekip arkadaşında.
@@ -166,21 +166,21 @@ Yönergede şunlar açıkça yazsın: yalnızca kullanıcının **söylediği** 
 
 Resmî belge: [Structured outputs](https://ai.google.dev/gemini-api/docs/structured-output), [Interactions API](https://ai.google.dev/gemini-api/docs/interactions). Yapay zekân farklı bir adres veya model adı önerirse bu belgeden kontrol ettir.
 
-### 2D. Operasyonlar
+### 2D. `DilModeli` arayüzü
 
-Adlar ve sıralama ajanların kullanacağı sözleşmedir, değiştirme.
+Ajan tarafı hazır: operasyonlar, anahtarsız çalışma ve hata olunca yedeğe geçme yazıldı ve sahte bir modelle test edildi. Sen `DilModeli.java` içindeki üç metodu yazacaksın:
 
-| Operasyon | Görevi |
+| Metod | Görevi |
 |---|---|
-| `anla(Metin, -Niyet, -Alanlar)` | Zaten var. Anahtar varsa Gemini'yi, yoksa `KuralliCozucu`yu kullansın |
-| `anla_kuralli(Metin, -Niyet, -Alanlar)` | Yeni. Her zaman `KuralliCozucu`yu kullanır |
-| `soru_yaz(Sorular, -Metin)` | Yeni. Soru listesini tek ve doğal bir mesaja çevirir |
-| `gerekce_yaz(Veriler, -Metin)` | Yeni. Onaylanan tasarımın bilgilerinden 2-3 cümlelik gerekçe yazar |
+| `anla(metin)` | Cümleyi `KuralliCozucu.Anlam` biçimine çevirir. Alan adları: `kullanim`, `ekran`, `butce`, `sure`, `besleme`, `haberlesme`. Yalnızca söylenen alanlar bulunur |
+| `soruYaz(sorular)` | Soru listesini tek ve doğal bir mesaja çevirir |
+| `gerekceYaz(veriler)` | Onaylanan tasarımın bilgilerinden 2-3 cümlelik gerekçe yazar |
 
-- `anla`, sonucu şimdiki gibi `KuralliCozucu.Anlam` biçiminde üretsin. Alan adları: `kullanim`, `ekran`, `butce`, `sure`, `besleme`, `haberlesme`.
-- **Gemini hata verirse** (zaman aşımı, kota, bozuk JSON, geçersiz değer) operasyon `failed("gemini_hatasi")` ile bitsin. Kendi kendine yedeğe geçme: ne yapılacağına ajan karar verecek, `anla_kuralli` operasyonunu o çağıracak.
-- Anahtar yoksa `soru_yaz` soruları yan yana ekleyip döndürsün, `gerekce_yaz` boş metin döndürsün. Uygulama anahtarsız da çalışmalı.
-- Hata mesajlarına ve loglara anahtarı yazma.
+2C'deki şema `anla` içindir. Diğer ikisi düz metin ister, onlarda `response_format` gönderme.
+
+- **Gemini hata verirse** (zaman aşımı, kota, bozuk JSON, geçersiz değer) `IOException` at. Yedeğe kendin geçme: ajan hatayı görüp kurallı çözümleyiciyi kendisi seçiyor.
+- `IOException` mesajı terminale yazılır. İçine anahtarı koyma, `HTTP 429` gibi kısa bir neden yeter.
+- `modelAc()` içinde anahtarı `System.getenv("GEMINI_API_KEY")` ile oku. Boşsa `null` döndür.
 
 **Değer kontrolü:** Gemini'den gelen her değeri kodda yeniden kontrol et. Aralık dışındaki değer hata sayılır.
 
@@ -192,7 +192,7 @@ Adlar ve sıralama ajanların kullanacağı sözleşmedir, değiştirme.
 | `besleme` | 1 ile 60 arası |
 | `niyet`, `kullanim`, `haberlesme` | Yalnızca şemadaki değerler |
 
-**Uydurma sayı kontrolü:** `gerekce_yaz` sonucunda geçen her sayı, verilen bilgilerde de geçmeli. Geçmiyorsa hata say.
+**Uydurma sayı kontrolü:** `gerekceYaz` sonucunda geçen her sayı, verilen bilgilerde de geçmeli. Geçmiyorsa hata say.
 
 ### 2E. Testler
 
@@ -210,6 +210,7 @@ API'ye bağlanmadan, elle yazılmış örnek yanıtlarla:
 - [ ] `./gradlew test` hem anahtar tanımlıyken hem değilken geçiyor.
 - [ ] Anahtarla `./gradlew run` açıldı; "Atölyedeki tezgâha elli dolarlık, yedi inçlik bir ekran lazım" cümlesi 7 inç ve 50 USD olarak anlaşıldı.
 - [ ] Anahtar olmadan uygulama eskisi gibi çalışıyor.
+- [ ] Anahtar tanımlıyken internet kapatılınca ajan olaylarında "Gemini cevap vermedi" yazıyor ve akış tamamlanıyor.
 - [ ] Anahtar hiçbir dosyada yok.
 - [ ] Değişiklik ayrı bir dalda, pull request olarak açıldı.
 
