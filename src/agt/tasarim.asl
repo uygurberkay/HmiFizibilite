@@ -81,7 +81,8 @@
 
 +!dene(R, 0)
     <- .concat("Uygun daha küçük ekran da bulunamadı, rev ", R, Olay);
-       !olay("hata", Olay).
+       !olay("hata", Olay);
+       .send(gereksinim, tell, alternatif_yok(R)).
 +!dene(R, Kucuk)
     <- .concat("Yeni plan: ", Kucuk, " inç denenecek", Olay);
        !olay("bilgi", Olay);

@@ -2,15 +2,56 @@ package hmi;
 
 import cartago.*;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Objects;
 
-/** Parça tablosunu ajanlara açar. Dosya her istekte yeniden okunur, fiyat değişikliği hemen görülür. */
+/**
+ * Parça tablosunu ajanlara açar ve dosyayı izler. Tablo değişince katalog_surumu artar; bozuk kaydedilirse
+ * katalog_hatasi sinyali gider ve son geçerli tablo kullanılmaya devam eder.
+ */
 public class CatalogArtifact extends Artifact {
 
     private Path dosya;
+    private Katalog katalog;
 
     void init(String dosya) {
-        this.dosya = Path.of(dosya);
+        this.dosya = Path.of(System.getProperty("hmi.katalog", dosya)); // testler geçici bir kopya verir
+        defineObsProperty("katalog_surumu", 0);
+        execInternalOp("izle", icerik());
+        try {
+            katalog = Katalog.oku(this.dosya);
+        } catch (IOException e) {
+            // İlk istekte yeniden okunur, hata orada bildirilir.
+        }
+    }
+
+    @INTERNAL_OPERATION
+    void izle(String islenen) {
+        String onceki = islenen;
+        while (true) {
+            await_time(500);
+            String simdi = icerik();
+            boolean yaziliyor = !Objects.equals(simdi, onceki); // yarım kaydedilmiş dosya okunmasın
+            onceki = simdi;
+            if (yaziliyor || Objects.equals(simdi, islenen)) continue;
+            islenen = simdi;
+            try {
+                katalog = Katalog.oku(dosya);
+                ObsProperty surum = getObsProperty("katalog_surumu");
+                surum.updateValue(surum.intValue() + 1);
+            } catch (IOException e) {
+                signal("katalog_hatasi", e.getMessage());
+            }
+        }
+    }
+
+    private String icerik() {
+        try {
+            return Files.readString(dosya);
+        } catch (IOException e) {
+            return "";
+        }
     }
 
     @OPERATION
@@ -44,8 +85,9 @@ public class CatalogArtifact extends Artifact {
     }
 
     private Katalog katalog() {
+        if (katalog != null) return katalog;
         try {
-            return Katalog.oku(dosya);
+            return katalog = Katalog.oku(dosya);
         } catch (IOException e) {
             failed(e.getMessage()); // failed() istisna fırlatır, alttaki satıra ulaşılmaz
             return null;

@@ -1,6 +1,7 @@
 // Eksik bilgiyi sorar, onay alır, raporu yazdırır.
 //
 // taslak(Alan, Deger, Kaynak): henüz panoya yazılmamış bilgi. Kaynak: kullanici veya oneri.
+// onceki(A): parça tablosu değişti; A, yeniden kontrolden önceki aşama. Sonuç aynı çıkarsa A'ya dönülür.
 // asama(A): bilgi -> kosul_onayi -> tasarim -> oneri_onayi -> tamamlandi (çözüm çıkmazsa cozum_yok)
 
 /* Bilgiler ve kurallar */
@@ -123,6 +124,9 @@ neden_metni(_, _, "Katalogda bu koşullara uyan parça yok.").
     <- .abolish(degisti);
        +kosullar_onayli;
        .abolish(bekleyen(_, _, _, _));
+       .abolish(son_neden(_));
+       .abolish(onceki(_));
+       .abolish(tablo_duyurulacak);
        !asamaya_gec(tasarim);
        for (taslak(A, D, _) & A \== "kullanim") { yaz(A, D) };
        !soyle("Gereksinimler kaydedildi, tasarım hazırlanıyor.");
@@ -133,9 +137,38 @@ neden_metni(_, _, "Katalogda bu koşullara uyan parça yok.").
        ?butce(B);
        ?sure(G);
        kosullar_yaz(N, B, G);
-       .concat("Yeni gereksinim: ", I, " inç, ", B, " USD, ", G, " gün, Rev ", N, Olay);
+       .concat("Tasarım istendi: ", I, " inç, ", B, " USD, ", G, " gün, Rev ", N, Olay);
        !olay("bilgi", Olay);
        .send(tasarim, achieve, tasarla(N)).
+
+/* Parça tablosu değişti: eldeki tasarım yeni rev ile baştan kontrol edilir */
+
+@tablo[atomic]
++tablo_degisti(N)[source(tedarik)]
+    <- .abolish(tablo_degisti(_));
+       !yeniden_kontrol.
+
++!yeniden_kontrol : asama(bilgi) | asama(kosul_onayi). // tasarım henüz istenmedi
++!yeniden_kontrol : asama(tasarim)
+    <- yayinla.
++!yeniden_kontrol : asama(A)
+    <- .abolish(onceki(_));
+       +onceki(A);
+       +tablo_duyurulacak;
+       !asamaya_gec(tasarim);
+       yayinla.
+
++!degismedi
+    <- .abolish(onceki(_));
+       .abolish(tablo_duyurulacak);
+       !olay("bilgi", "Tablo değişikliği sonucu etkilemedi").
+
++!duyur(T) : tablo_duyurulacak
+    <- .abolish(tablo_duyurulacak);
+       .concat("Parça tablosu değişti. ", T, T2);
+       !soyle(T2).
++!duyur(T)
+    <- !soyle(T).
 
 /* Tasarım ajanından gelen sonuçlar: eski rev'e ait olanlar yok sayılır */
 
@@ -149,11 +182,15 @@ neden_metni(_, _, "Katalogda bu koşullara uyan parça yok.").
     <- .abolish(alternatif(_, _, _, _, _));
        !sonuc(R, "Alternatif öneri", I, P, M, S).
 
++!sonuc(R, _, I, P, M, S) : gecerli(R) & onceki(A) & A \== cozum_yok & bekleyen(I, P, M, S)
+    <- !asamaya_gec(A);
+       !degismedi.
 +!sonuc(R, Baslik, I, P, M, S) : gecerli(R)
-    <- -+bekleyen(I, P, M, S);
+    <- .abolish(onceki(_));
+       -+bekleyen(I, P, M, S);
        !asamaya_gec(oneri_onayi);
        .concat(Baslik, ": ", I, " inç ekran, ", M, " USD, ", S, " gün. Onaylıyor musunuz?", T);
-       !soyle(T).
+       !duyur(T).
 +!sonuc(R, _, _, _, _, _)
     <- .concat("Eski sonuç yok sayıldı, rev ", R, Olay);
        !olay("bilgi", Olay).
@@ -163,12 +200,27 @@ neden_metni(_, _, "Katalogda bu koşullara uyan parça yok.").
     <- .abolish(cozum_yok(_, _, _));
        !cozumsuz(R, Neden, D).
 
++!cozumsuz(R, Neden, D) : gecerli(R) & neden_metni(Neden, D, T) & onceki(_) & son_neden(T)
+    <- !asamaya_gec(cozum_yok). // aynı neden yinelenmez
 +!cozumsuz(R, Neden, D) : gecerli(R) & neden_metni(Neden, D, T)
-    <- !asamaya_gec(cozum_yok);
-       !soyle(T).
+    <- -+son_neden(T);
+       !asamaya_gec(cozum_yok);
+       !duyur(T).
 +!cozumsuz(R, _, _)
     <- .concat("Eski sonuç yok sayıldı, rev ", R, Olay);
        !olay("bilgi", Olay).
+
+@alternatif_yok[atomic]
++alternatif_yok(R)[source(tasarim)]
+    <- .abolish(alternatif_yok(_));
+       !alternatifsiz(R).
+
++!alternatifsiz(R) : gecerli(R) & onceki(cozum_yok) & tablo_duyurulacak
+    <- !degismedi.
++!alternatifsiz(R) : gecerli(R)
+    <- .abolish(onceki(_));
+       !duyur("Daha küçük ekranlar da uymuyor. Bir koşulu değiştirin, örneğin bütçem 60 dolar.").
++!alternatifsiz(_).
 
 /* Onay ve rapor: sayılar yalnızca ajanın bildiklerinden gelir */
 
