@@ -44,6 +44,7 @@ task run(type: JavaExec, dependsOn: 'classes') {
     doFirst { mkdir 'log' }
     mainClass = 'jacamo.infra.JaCaMoLauncher'
     args 'main.jcm'
-    jvmArgs '-Dfile.encoding=UTF-8'
+    jvmArgs '-Dfile.encoding=UTF-8', '-Dstdout.encoding=UTF-8'
+    standardInput = System.in
     classpath sourceSets.main.runtimeClasspath
 }

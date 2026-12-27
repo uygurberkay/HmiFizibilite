@@ -3,7 +3,7 @@
 HMI kartının fizibilite aşamasında tasarımcıya destek olan JaCaMo + Gemini uygulaması.
 Gemini kullanıcıyı anlar ve metin yazar; kararları üç BDI ajanı kurallarla verir.
 
-**Durum:** Üç ajan başlıyor ve ortak panoyu izliyor; hesap ve katalog artifact'ları hazır. Ajan planları, Gemini ve arayüz henüz yok.
+**Durum:** Gereksinim ajanı terminalde konuşuyor, hesap ve katalog artifact'ları hazır. Tasarım ve tedarik ajanlarının planları, Gemini ve arayüz henüz yok; bu yüzden akış "tasarım hazırlanıyor" adımında durur.
 
 ## Çalıştırma
 
@@ -16,7 +16,7 @@ Java 21 gerekir. Gradle ayrıca kurulmaz.
 
 Testler: `./gradlew test`
 
-Üç ajan da `hazır` yazmalı. İlk çalıştırma bağımlılıkları indirir.
+Üç ajan da `hazır` yazar, ardından asistan sizi karşılar ve cevabınızı terminale yazarsınız. İlk çalıştırma bağımlılıkları indirir.
 
 ## Görevler
 
@@ -35,6 +35,13 @@ Mesajlar:  tasarla(Rev)
            cozum_yok(Rev, Neden, Deger)
            oneri(Rev, Inc, Parcalar, Maliyet, Sure)
            alternatif(Rev, Inc, Parcalar, Maliyet, Sure)
+           Tasarım ajanı cozum_yok mesajını gereksinim ajanına da iletir, alternatif varsa ardından yollar.
+           Neden, parca_sec'in Durum değeridir (metin): "butce_asimi", "sure_asimi", "parca_yok"
+
+Kullanıcı: goster(Metin), dinle, mesaj(Metin) sinyali   (şimdi TerminalArtifact, sonra UiArtifact)
+
+Dil:       anla(Metin, -Niyet, -Alanlar)   Niyet: "bilgi", "onay", "ret", "anlasilmadi"
+           Alanlar: [["ekran", 4.3], ["butce", 50]]; adlar: kullanim, ekran, butce, sure, besleme, haberlesme
 
 Hesap:     hesapla_ram(Gen, Yuk, -MinRam)
            hesapla_guc(KartYuku, -MinGuc)

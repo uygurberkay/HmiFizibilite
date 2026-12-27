@@ -1,6 +1,180 @@
 // Eksik bilgiyi sorar, onay alır, raporu yazdırır.
+//
+// taslak(Alan, Deger, Kaynak): henüz panoya yazılmamış bilgi. Kaynak: kullanici veya oneri.
+// asama(A): bilgi -> kosul_onayi -> tasarim -> oneri_onayi -> tamamlandi (çözüm çıkmazsa cozum_yok)
 
-+rev(0) <- .print("hazır").
+/* Bilgiler ve kurallar */
+
+asama(bilgi).
+
+zorunlu("kullanim", "Panel nerede kullanılacak: fabrikada mı, ev cihazında mı?").
+zorunlu("ekran", "Ekran kaç inç olsun?").
+zorunlu("butce", "Parçalar için en fazla kaç dolar harcayabilirsiniz?").
+
+// Kullanım alanına göre önerilen koşullar; kullanıcı onaylamadan panoya yazılmaz.
+onerilen("endustriyel", "besleme", 24).
+onerilen("endustriyel", "haberlesme", "RS-485").
+onerilen("endustriyel", "sure", 30).
+onerilen("ev", "besleme", 5).
+onerilen("ev", "haberlesme", "Wi-Fi").
+onerilen("ev", "sure", 30).
+
+kullanim_adi("endustriyel", "endüstriyel").
+kullanim_adi("ev", "ev cihazı").
+
+eksik_sorular(L) :- .findall(S, zorunlu(A, S) & not taslak(A, _, _), L).
+
+birlesik([X], _, X).
+birlesik([X | Kalan], Ayrac, T) :- Kalan \== [] & birlesik(Kalan, Ayrac, T2) & .concat(X, Ayrac, T2, T).
+
+// Kullanıcı koşulları yeniden onaylarken gelen sonuç da eski sayılır.
+gecerli(R) :- rev(R) & not asama(bilgi) & not asama(kosul_onayi).
+
+neden_metni("butce_asimi", D, T) :- butce(B) &
+    .concat("Bu istek için en ucuz çözüm ", D, " USD tutuyor ve ", B, " USD bütçenizi aşıyor.", T).
+neden_metni("sure_asimi", D, T) :- sure(G) &
+    .concat("Parçalar en erken ", D, " günde geliyor, sınırınız ", G, " gün.", T).
+neden_metni(_, _, "Katalogda bu koşullara uyan parça yok.").
+
+/* Başlangıç: pano en son izlendiği için rev(0) geldiğinde terminal de hazırdır */
+
++rev(0)
+    <- .print("hazır");
+       dinle;
+       goster("Merhaba, nasıl bir kontrol paneli istiyorsunuz? Örnek: Fabrika için 4,3 inç ekran, bütçem 50 dolar.").
+
+/* Kullanıcı mesajları: atomic, art arda gelen mesajlar birbirine karışmasın */
+
+@mesaj[atomic]
++mesaj(M)
+    <- anla(M, Niyet, Alanlar);
+       !isle(Niyet, Alanlar).
+
++!isle(_, Alanlar) : Alanlar \== []
+    <- for (.member([A, D], Alanlar)) { !guncelle(A, D) };
+       !degerlendir.
++!isle("onay", _) : asama(kosul_onayi)
+    <- !gereksinimleri_yayinla.
++!isle("onay", _) : asama(oneri_onayi)
+    <- !tasarimi_onayla.
++!isle("ret", _) : asama(kosul_onayi)
+    <- goster("Hangi koşulu değiştirelim? Örnek: CAN olsun, 20 gün.").
++!isle("ret", _) : asama(oneri_onayi)
+    <- goster("Tasarım onaylanmadı. Neyi değiştirelim? Örnek: 7 inç olsun, bütçem 60 dolar.").
++!isle(_, _) : asama(bilgi) & eksik_sorular(L)
+    <- goster("Bunu anlayamadım.");
+       !sor(L).
++!isle(_, _) : asama(tasarim)
+    <- goster("Tasarım henüz hazırlanıyor.").
++!isle(_, _) : asama(tamamlandi)
+    <- goster("Tasarım onaylandı. Değişiklik için yeni değeri yazabilirsiniz, örneğin 5 inç.").
++!isle(_, _) : asama(cozum_yok)
+    <- goster("Devam etmek için bir koşulu değiştirin, örneğin bütçem 60 dolar.").
++!isle(_, _)
+    <- goster("Bunu anlayamadım. Onaylıyorsanız evet yazın veya değişikliği belirtin.").
+
+// Aynı değer yeniden söylendi: değişiklik yok, yalnızca artık kullanıcının tercihi.
++!guncelle(A, D) : taslak(A, D, _)
+    <- .abolish(taslak(A, _, _));
+       +taslak(A, D, kullanici).
+// Kullanım alanı değişince eski öneriler geçersizdir, koşullar yeniden onaylanır.
++!guncelle("kullanim", D)
+    <- .abolish(taslak("kullanim", _, _));
+       .abolish(taslak(_, _, oneri));
+       .abolish(kosullar_onayli);
+       +taslak("kullanim", D, kullanici);
+       +degisti.
++!guncelle(A, D)
+    <- .abolish(taslak(A, _, _));
+       +taslak(A, D, kullanici);
+       +degisti.
+
++!degerlendir : eksik_sorular(L) & L \== []
+    <- !sor(L).
++!degerlendir : not kosullar_onayli
+    <- !onerileri_ekle;
+       !kosullari_sor.
++!degerlendir : degisti
+    <- !gereksinimleri_yayinla.
++!degerlendir
+    <- goster("Bu değerler zaten geçerli.").
+
++!sor(Sorular) : birlesik(Sorular, " ", Metin)
+    <- goster(Metin).
+
++!onerileri_ekle : taslak("kullanim", K, _)
+    <- for (onerilen(K, A, D) & not taslak(A, _, _)) { +taslak(A, D, oneri) }.
+
++!kosullari_sor
+    :  taslak("kullanim", K, _) & kullanim_adi(K, Ad) & taslak("ekran", E, _) & taslak("butce", B, _) &
+       taslak("besleme", V, _) & taslak("haberlesme", H, _) & taslak("sure", G, _)
+    <- -+asama(kosul_onayi);
+       .concat("Kullanım: ", Ad, ", ekran: ", E, " inç, bütçe: ", B, " USD.\n         Koşullar: ", V,
+               " V besleme, ", H, " bağlantısı, en fazla ", G, " gün teslim süresi. Uygun mu?", M);
+       goster(M).
+
+/* Panoya yazma: yeni rev, tasarım ajanını başlatır */
+
++!gereksinimleri_yayinla
+    <- .abolish(degisti);
+       +kosullar_onayli;
+       .abolish(bekleyen(_, _, _, _));
+       -+asama(tasarim);
+       for (taslak(A, D, _) & A \== "kullanim") { yaz(A, D) };
+       goster("Gereksinimler kaydedildi, tasarım hazırlanıyor.");
+       yayinla.
+
++rev(N) : N > 0
+    <- .send(tasarim, achieve, tasarla(N)).
+
+/* Tasarım ajanından gelen sonuçlar: eski rev'e ait olanlar yok sayılır */
+
+@oneri[atomic]
++oneri(R, I, P, M, S)[source(tasarim)]
+    <- .abolish(oneri(_, _, _, _, _));
+       !sonuc(R, "Tasarım hazır", I, P, M, S).
+
+@alternatif[atomic]
++alternatif(R, I, P, M, S)[source(tasarim)]
+    <- .abolish(alternatif(_, _, _, _, _));
+       !sonuc(R, "Alternatif öneri", I, P, M, S).
+
++!sonuc(R, Baslik, I, P, M, S) : gecerli(R)
+    <- -+bekleyen(I, P, M, S);
+       -+asama(oneri_onayi);
+       .concat(Baslik, ": ", I, " inç ekran, ", M, " USD, ", S, " gün. Onaylıyor musunuz?", T);
+       goster(T).
++!sonuc(R, _, _, _, _, _)
+    <- .print("Eski sonuç yok sayıldı, rev ", R).
+
+@cozum_yok[atomic]
++cozum_yok(R, Neden, D)[source(tasarim)]
+    <- .abolish(cozum_yok(_, _, _));
+       !cozumsuz(R, Neden, D).
+
++!cozumsuz(R, Neden, D) : gecerli(R) & neden_metni(Neden, D, T)
+    <- -+asama(cozum_yok);
+       goster(T).
++!cozumsuz(R, _, _)
+    <- .print("Eski sonuç yok sayıldı, rev ", R).
+
+/* Onay ve rapor: sayılar yalnızca ajanın bildiklerinden gelir */
+
++!tasarimi_onayla
+    :  bekleyen(I, P, M, S) & butce(B) & sure(G) & besleme(V) & haberlesme(H) &
+       birlesik(P, ", ", Parcalar)
+    <- -+asama(tamamlandi);
+       .abolish(taslak("ekran", _, _));
+       +taslak("ekran", I, kullanici);
+       yaz("ekran", I);
+       .concat("Tasarım onaylandı.\n",
+               "         Ekran         ", I, " inç\n",
+               "         Besleme       ", V, " V\n",
+               "         Haberleşme    ", H, "\n",
+               "         Parçalar      ", Parcalar, "\n",
+               "         Maliyet       ", M, " / ", B, " USD\n",
+               "         Teslim        ", S, " / ", G, " gün", T);
+       goster(T).
 
 { include("$jacamo/templates/common-cartago.asl") }
 { include("$jacamo/templates/common-moise.asl") }
