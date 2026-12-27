@@ -29,4 +29,14 @@ mas hmi_fizibilite {
         artifact hesap: hmi.CalculationArtifact()
         artifact katalog: hmi.CatalogArtifact("data/parcalar.csv")
     }
+
+    organisation fizibilite: fizibilite.xml {
+        group ekip: fizibilite_ekibi {
+            responsible-for: ilk_tasarim
+            players: gereksinim gereksinim_sorumlusu
+                     tasarim tasarimci
+                     tedarik tedarikci
+        }
+        scheme ilk_tasarim: fizibilite_semasi
+    }
 }

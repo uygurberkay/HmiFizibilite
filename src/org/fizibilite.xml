@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<organisational-specification id="fizibilite" os-version="1.1"
+    xmlns="http://moise.sourceforge.net/os"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://moise.sourceforge.net/os http://moise.sourceforge.net/xml/os.xsd">
+
+    <!-- Kim: bir ekip, üç rol -->
+    <structural-specification>
+        <role-definitions>
+            <role id="gereksinim_sorumlusu"/>
+            <role id="tasarimci"/>
+            <role id="tedarikci"/>
+        </role-definitions>
+        <group-specification id="fizibilite_ekibi">
+            <roles>
+                <role id="gereksinim_sorumlusu" min="1" max="1"/>
+                <role id="tasarimci" min="1" max="1"/>
+                <role id="tedarikci" min="1" max="1"/>
+            </roles>
+        </group-specification>
+    </structural-specification>
+
+    <!-- Ne: hedefler sırayla açılır, bir hedef bitmeden sonrakinin yükümlülüğü doğmaz -->
+    <functional-specification>
+        <scheme id="fizibilite_semasi">
+            <goal id="fizibilite_tamam">
+                <plan operator="sequence">
+                    <goal id="gereksinim_topla"/>
+                    <goal id="sinirlari_belirle"/>
+                    <goal id="parca_sec"/>
+                    <goal id="onay_al"/>
+                    <goal id="rapor_ver"/>
+                </plan>
+            </goal>
+            <mission id="kullaniciyla_calis" min="1" max="1">
+                <goal id="gereksinim_topla"/>
+                <goal id="onay_al"/>
+                <goal id="rapor_ver"/>
+            </mission>
+            <mission id="tasarla" min="1" max="1">
+                <goal id="sinirlari_belirle"/>
+            </mission>
+            <mission id="tedarik_et" min="1" max="1">
+                <goal id="parca_sec"/>
+            </mission>
+        </scheme>
+    </functional-specification>
+
+    <!-- Kural: her rol kendi görevini üstlenmek zorundadır -->
+    <normative-specification>
+        <norm id="n1" type="obligation" role="gereksinim_sorumlusu" mission="kullaniciyla_calis"/>
+        <norm id="n2" type="obligation" role="tasarimci" mission="tasarla"/>
+        <norm id="n3" type="obligation" role="tedarikci" mission="tedarik_et"/>
+    </normative-specification>
+</organisational-specification>
