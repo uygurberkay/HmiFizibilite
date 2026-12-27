@@ -50,8 +50,21 @@ neden_metni(_, _, "Katalogda bu koşullara uyan parça yok.").
 @mesaj[atomic]
 +mesaj(M)
     <- sohbet_yaz("kullanici", M);
-       anla(M, Niyet, Alanlar);
+       !anla(M, Niyet, Alanlar);
        !isle(Niyet, Alanlar).
+
+/* Gemini hata verirse ajan yedek yola geçer: kurallı çözümleyici, hazır soru metni, gerekçesiz rapor */
+
++!anla(M, Niyet, Alanlar)
+    <- anla(M, Niyet, Alanlar).
+-!anla(M, Niyet, Alanlar)
+    <- !olay("hata", "Gemini cevap vermedi, kurallı çözümleyiciye geçildi");
+       anla_kuralli(M, Niyet, Alanlar).
+
++!soru_metni(Sorular, Metin)
+    <- soru_yaz(Sorular, Metin).
+-!soru_metni(Sorular, Metin) : birlesik(Sorular, " ", Metin)
+    <- !olay("hata", "Gemini soruyu yazamadı, hazır metin kullanıldı").
 
 +!isle(_, Alanlar) : Alanlar \== []
     <- for (.member([A, D], Alanlar)) { !guncelle(A, D) };
@@ -102,8 +115,9 @@ neden_metni(_, _, "Katalogda bu koşullara uyan parça yok.").
 +!degerlendir
     <- !soyle("Bu değerler zaten geçerli.").
 
-+!sor(Sorular) : birlesik(Sorular, " ", Metin)
-    <- !olay("bilgi", "Eksik bilgi soruldu");
++!sor(Sorular)
+    <- !soru_metni(Sorular, Metin);
+       !olay("bilgi", "Eksik bilgi soruldu");
        !soyle(Metin).
 
 +!onerileri_ekle : taslak("kullanim", K, _)
@@ -242,7 +256,30 @@ neden_metni(_, _, "Katalogda bu koşullara uyan parça yok.").
        sohbet_yaz("asistan", "Tasarım onaylandı. Rapor aşağıda.");
        .concat(I, " inç tasarım onaylandı", Olay);
        !olay("basari", Olay);
-       !asamaya_gec(tamamlandi).
+       !asamaya_gec(tamamlandi);
+       ?rev(R);
+       !!gerekce_ekle(R, Rapor).
+
+// Rapor beklemeden gösterilir, gerekçe gelince eklenir. Bu arada koşullar değiştiyse gerekçe atılır.
++!gerekce_ekle(R, Rapor)
+    <- !veriler(Rapor, Veriler);
+       gerekce_yaz(Veriler, Gerekce);
+       !gerekceyi_goster(R, Rapor, Gerekce).
+-!gerekce_ekle(_, _)
+    <- !olay("hata", "Gemini gerekçe yazamadı, rapor yalnızca sayılarla gösteriliyor").
+
++!veriler(Rapor, Veriler) : son_neden(N)
+    <- .concat(Rapor, "\nNot: İlk istenen ekran uymadı. ", N, Veriler).
++!veriler(Rapor, Rapor).
+
++!gerekceyi_goster(_, _, "").
+@gerekce[atomic]
++!gerekceyi_goster(R, Rapor, Gerekce) : rev(R) & asama(tamamlandi)
+    <- .concat("Gerekçe: ", Gerekce, T);
+       goster(T);
+       .concat(Rapor, "\n\n", T, Tam);
+       rapor_yaz(Tam).
++!gerekceyi_goster(_, _, _).
 
 /* Terminal ve arayüz birlikte güncellenir */
 

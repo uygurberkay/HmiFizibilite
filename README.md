@@ -3,7 +3,7 @@
 HMI kartının fizibilite aşamasında tasarımcıya destek olan JaCaMo + Gemini uygulaması.
 Gemini kullanıcıyı anlar ve metin yazar; kararları üç BDI ajanı kurallarla verir.
 
-**Durum:** Akış tarayıcıda ve terminalde uçtan uca çalışıyor: gereksinim → tasarım → tedarik → öneri → onay → rapor. Bütçe veya süre aşılırsa tasarım ajanı bir küçük ekranı kendisi dener. Uygulama açıkken `data/parcalar.csv` değişirse tasarım kendiliğinden yeniden kontrol edilir. Gemini henüz yok.
+**Durum:** Akış tarayıcıda ve terminalde uçtan uca çalışıyor: gereksinim → tasarım → tedarik → öneri → onay → rapor. Bütçe veya süre aşılırsa tasarım ajanı bir küçük ekranı kendisi dener. Uygulama açıkken `data/parcalar.csv` değişirse tasarım kendiliğinden yeniden kontrol edilir. Gemini henüz bağlı değil; hata verince yedeğe geçen ajan planları hazır.
 
 ## Çalıştırma
 
@@ -45,7 +45,9 @@ Kullanıcı: mesaj(Metin) sinyali   (TerminalArtifact ve UiArtifact'ten gelir)
            goster(Metin), dinle   (TerminalArtifact)
 
 Dil:       anla(Metin, -Niyet, -Alanlar)   Niyet: "bilgi", "onay", "ret", "anlasilmadi"
-           anla_kuralli, soru_yaz, gerekce_yaz: Gemini göreviyle gelecek, tarifi görev dosyasında
+           anla_kuralli(Metin, -Niyet, -Alanlar)   dil modelini kullanmaz
+           soru_yaz(Sorular, -Metin), gerekce_yaz(Veriler, -Metin)   model yoksa gerekçe boştur
+           Model hata verirse operasyon failed("gemini_hatasi") ile biter, gereksinim ajanı yedeğe geçer
            Alanlar: [["ekran", 4.3], ["butce", 50]]; adlar: kullanim, ekran, butce, sure, besleme, haberlesme
 
 Hesap:     hesapla_ram(Gen, Yuk, -MinRam)
