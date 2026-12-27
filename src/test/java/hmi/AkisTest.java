@@ -18,7 +18,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -31,13 +30,15 @@ class AkisTest {
     private String adres;
     private Path tablo;
 
-    @BeforeEach
-    void baslat(@TempDir Path gecici) throws Exception {
+    @TempDir
+    Path gecici;
+
+    private void baslat(String jcm) throws Exception {
         tablo = Files.copy(Path.of("data/parcalar.csv"), gecici.resolve("parcalar.csv"));
         new File("log").mkdirs();
         ProcessBuilder uygulama = new ProcessBuilder(Path.of(System.getProperty("java.home"), "bin", "java").toString(),
             "-Dhmi.port=0", "-Dhmi.katalog=" + tablo, "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-cp", System.getProperty("java.class.path"),
-            "jacamo.infra.JaCaMoLauncher", "main.jcm").redirectErrorStream(true);
+            "jacamo.infra.JaCaMoLauncher", jcm).redirectErrorStream(true);
         uygulama.environment().remove("GEMINI_API_KEY"); // test her bilgisayarda internetsiz ve aynı çalışsın
         surec = uygulama.start();
         cikti = new BufferedReader(new InputStreamReader(surec.getInputStream(), StandardCharsets.UTF_8));
@@ -75,6 +76,7 @@ class AkisTest {
 
     @Test
     void ilk43IncAkisi() throws Exception {
+        baslat("main.jcm");
         yaz("Fabrika için panel istiyorum", "Ekran kaç inç olsun?");
         yaz("4,3 inç, bütçem 50 dolar", "Uygun mu?");
         yaz("evet", "Tasarım hazır: 4,3 inç ekran, 38 USD, 14 gün");
@@ -87,6 +89,7 @@ class AkisTest {
 
     @Test
     void yenidenPlanlama() throws Exception {
+        baslat("main.jcm");
         yaz("Fabrika için 4,3 inç, bütçem 50 dolar", "Uygun mu?");
         yaz("evet", "Tasarım hazır: 4,3 inç ekran, 38 USD");
         yaz("Ekranı 7 inç yapalım, bütçe aynı kalsın", "en ucuz çözüm 57 USD tutuyor ve 50 USD bütçenizi aşıyor");
@@ -103,6 +106,7 @@ class AkisTest {
 
     @Test
     void arayuzdenDemo() throws Exception {
+        baslat("main.jcm");
         assertTrue(iste("GET", "/", null, null).body().contains("<title>HMI Fizibilite Asistanı</title>"));
         assertEquals(415, iste("POST", "/mesaj", "text/plain", "{\"metin\":\"evet\"}").statusCode());
         assertEquals(400, iste("POST", "/mesaj", "application/json", "{\"metin\":3").statusCode());
@@ -136,6 +140,7 @@ class AkisTest {
 
     @Test
     void tabloDegisince() throws Exception {
+        baslat("main.jcm");
         yaz("Fabrika için 7 inç, bütçem 50 dolar", "Uygun mu?");
         yaz("evet", "Alternatif öneri: 5 inç ekran, 49 USD");
         yaz("onaylıyorum", "49 / 50 USD");
@@ -157,6 +162,44 @@ class AkisTest {
         yaz("bütçem 20 dolar", "Daha küçük ekranlar da uymuyor");
         tabloda(",,,,27,21", ",,,,28,21");
         bekle("Tablo değişikliği sonucu etkilemedi", 10); // çözümsüzlük aynı, kullanıcıya yinelenmez
+    }
+
+    @Test
+    void geminiHataVerince() throws Exception {
+        sahteGeminiIle("bozuk");
+        yaz("Fabrika için panel istiyorum", "Gemini cevap vermedi, kurallı çözümleyiciye geçildi");
+        bekle("Gemini soruyu yazamadı", 10);
+        bekle("Ekran kaç inç olsun? Parçalar için en fazla kaç dolar harcayabilirsiniz?", 10);
+        yaz("7 inç, bütçem 50 dolar", "Uygun mu?");
+        yaz("evet", "Alternatif öneri: 5 inç ekran, 49 USD");
+        yaz("onaylıyorum", "49 / 50 USD");
+        bekle("Gemini gerekçe yazamadı", 10);
+        String rapor = durumBekle("tamamlandi", 1).get("rapor").getAsString();
+        assertTrue(rapor.contains("49 / 50 USD") && !rapor.contains("Gerekçe"), rapor);
+    }
+
+    @Test
+    void geminiCalisinca() throws Exception {
+        sahteGeminiIle("calisan");
+        yaz("elli dolarlık yedi inçlik tezgâh ekranı", "Model 1 soru soruyor."); // yalnızca kullanım alanı eksik
+        yaz("fabrikada", "ekran: 7 inç, bütçe: 50 USD");
+        yaz("evet", "Alternatif öneri: 5 inç ekran, 49 USD");
+        yaz("onaylıyorum", "49 / 50 USD");
+        bekle("Gerekçe: Model gerekçesi: Not: İlk istenen ekran uymadı. Bu istek için en ucuz çözüm 57 USD", 10);
+        for (int i = 0; i < 40; i++) {
+            if (durumBekle("tamamlandi", 1).get("rapor").getAsString().contains("Gerekçe: Model")) return;
+            Thread.sleep(50);
+        }
+        fail("Gerekçe arayüzdeki rapora eklenmedi");
+    }
+
+    /** main.jcm'in aynısı, yalnızca llm artifact'ı değişir. */
+    private void sahteGeminiIle(String durum) throws Exception {
+        String jcm = Files.readString(Path.of("main.jcm"));
+        assertTrue(jcm.contains("hmi.LlmArtifact()"));
+        Path dosya = Path.of("build", "sahte-" + durum + ".jcm");
+        Files.writeString(dosya, jcm.replace("hmi.LlmArtifact()", "hmi.SahteLlm(\"" + durum + "\")"));
+        baslat(dosya.toString());
     }
 
     private void tabloda(String eski, String yeni) throws Exception {
