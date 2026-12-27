@@ -52,7 +52,7 @@ Projenin ana fikri: **Gemini anlar ve anlatır, ajanlar karar verir, sayılar ko
 
 ## Görev 1: Parça tablosu
 
-`data/parcalar.csv` dosyasını aşağıdaki içerikle oluştur:
+`data/parcalar.csv` depoda geçici demo verisiyle hazır. İçeriğin aşağıdakiyle aynı olduğunu kontrol et, gerekirse düzenle:
 
 ```csv
 id,tip,inc,genislik,yukseklik,kart_yuku_w,ram_kib,cikis_w,haberlesme,fiyat_usd,sure_gun
