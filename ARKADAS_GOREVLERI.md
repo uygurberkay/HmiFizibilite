@@ -251,7 +251,8 @@ Sistemi kendin çalıştır ve gördüğünü yaz. Yapay zekâ bu sonuçları ta
 - 3. slayt: "Terminalde ilk görüşme" başlığını değiştir.
 - 5. slayt: `GereksinimPanosu` ve `UiArtifact` satırlarını ekle, dil modelinin Gemini olduğunu belirt.
 - 9. slayt: "Örnek terminal raporu" yerine gerçek ekran görüntüsünü koy.
-- Moise ve CSV izleme yetişirse birer cümleyle ekle. Yetişmediyse yapılmış gibi yazma.
+- Moise için bir cümle ekle: üç rol var, ilk tasarımın adımları yükümlülükle sıraya giriyor, yeniden planlama mesajlarla yürüyor (`src/org/fizibilite.xml`).
+- CSV izleme için bir cümle ekle: uygulama açıkken tablo değişirse tasarım yeniden kontrol ediliyor.
 
 **Demo kaydı:** Senaryo 1'den 5'e kadar sırayla, 3 dakikayı geçmeyen bir ekran kaydı.
 
@@ -275,7 +276,7 @@ Bunları kendi cümlelerinle anlatabilmelisin. Anlamadığını yapay zekâya so
 
 1. **Neden yalnızca Gemini kullanmadınız?** Gemini sayı veya parça uydurabilir. Kararı kurallara göre ajanlar veriyor, gerekçesi de gösterilebiliyor.
 2. **Neden üç ajan var?** Her birinin hedefi farklı: gereksinimi netleştirmek, tasarımı kurmak, uygun parçayı bulmak.
-3. **Ajanlar nasıl haberleşiyor?** Ortak bilgiyi panodan okuyorlar, istek ve sonuçları birbirlerine mesajla gönderiyorlar.
+3. **Ajanlar nasıl haberleşiyor?** Ortak bilgiyi panodan okuyorlar, istek ve sonuçları birbirlerine mesajla gönderiyorlar. İlk tasarımın sırasını Moise yükümlülükleri belirliyor.
 4. **7 inç istenince ne oluyor?** Maliyet 57 USD çıkıyor, 50 USD bütçeyi aşıyor. Tasarım ajanı yeni plan yapıp 49 USD'lik 5 inç seçeneğini öneriyor.
 5. **Gemini hata verirse ne oluyor?** Operasyon başarısız oluyor, ajan bunu görüp kurallı çözümleyiciye geçiyor. Gelen değerler de kodda ayrıca kontrol ediliyor.
 6. **Senin katkın ne?** Gemini bağlantısı, parça verisi, senaryo testleri ve sunum.

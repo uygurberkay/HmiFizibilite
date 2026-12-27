@@ -3,7 +3,7 @@
 HMI kartının fizibilite aşamasında tasarımcıya destek olan JaCaMo + Gemini uygulaması.
 Gemini kullanıcıyı anlar ve metin yazar; kararları üç BDI ajanı kurallarla verir.
 
-**Durum:** Akış tarayıcıda ve terminalde uçtan uca çalışıyor: gereksinim → tasarım → tedarik → öneri → onay → rapor. Bütçe veya süre aşılırsa tasarım ajanı bir küçük ekranı kendisi dener. Uygulama açıkken `data/parcalar.csv` değişirse tasarım kendiliğinden yeniden kontrol edilir. Gemini henüz bağlı değil; hata verince yedeğe geçen ajan planları hazır.
+**Durum:** Akış tarayıcıda ve terminalde uçtan uca çalışıyor: gereksinim → tasarım → tedarik → öneri → onay → rapor. Bütçe veya süre aşılırsa tasarım ajanı bir küçük ekranı kendisi dener. Uygulama açıkken `data/parcalar.csv` değişirse tasarım kendiliğinden yeniden kontrol edilir. İlk tasarımın adımlarını Moise organizasyonu sıraya koyar. Gemini henüz bağlı değil; hata verince yedeğe geçen ajan planları hazır.
 
 ## Çalıştırma
 
@@ -40,6 +40,10 @@ Mesajlar:  tasarla(Rev)
            alternatif_yok(Rev)   hiçbir küçük ekran da uymadı
            tablo_degisti(Surum)   tedarikten gereksinime; tasarım yeni Rev ile yeniden kontrol edilir
            Neden, parca_sec'in Durum değeridir (metin): "butce_asimi", "sure_asimi", "parca_yok"
+
+Moise:     src/org/fizibilite.xml. Roller: gereksinim_sorumlusu, tasarimci, tedarikci
+           Hedef sırası: gereksinim_topla, sinirlari_belirle, parca_sec, onay_al, rapor_ver
+           Rev 1'i sinirlari_belirle yükümlülüğü başlatır; sonraki Rev'ler tasarla(Rev) mesajıyla yürür
 
 Kullanıcı: mesaj(Metin) sinyali   (TerminalArtifact ve UiArtifact'ten gelir)
            goster(Metin), dinle   (TerminalArtifact)
