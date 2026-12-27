@@ -36,6 +36,10 @@ tasks.withType(JavaCompile) {
 
 test {
     useJUnitPlatform()
+    inputs.dir 'src/agt'
+    inputs.dir 'data'
+    inputs.file 'main.jcm'
+    testLogging { exceptionFormat 'full' }
 }
 
 task run(type: JavaExec, dependsOn: 'classes') {
