@@ -67,4 +67,20 @@ class AkisTest {
         yaz("20 gün, Ethernet olsun", "uyan parça yok");
         yaz("RS-485 olsun", "Tasarım hazır: 4,3 inç ekran, 38 USD");
     }
+
+    @Test
+    void yenidenPlanlama() throws Exception {
+        yaz("Fabrika için 4,3 inç, bütçem 50 dolar", "Uygun mu?");
+        yaz("evet", "Tasarım hazır: 4,3 inç ekran, 38 USD");
+        yaz("Ekranı 7 inç yapalım, bütçe aynı kalsın", "en ucuz çözüm 57 USD tutuyor ve 50 USD bütçenizi aşıyor");
+        bekle("Alternatif öneri: 5 inç ekran, 49 USD, 14 gün. Onaylıyor musunuz?", 10);
+        yaz("onaylıyorum", "DSP02, MCU02, PSU02, TCH01, COM01");
+        bekle("49 / 50 USD", 10);
+
+        yaz("7 inç olsun, bütçem 60 dolar", "Tasarım hazır: 7 inç ekran, 57 USD, 21 gün");
+        yaz("20 gün olsun", "Parçalar en erken 21 günde geliyor");
+        bekle("Alternatif öneri: 5 inç ekran, 49 USD, 14 gün", 10);
+        yaz("bütçem 45 dolar", "Alternatif öneri: 4,3 inç ekran, 38 USD, 14 gün"); // 7 ve 5 inç elenir
+        yaz("bütçem 30 dolar", "Uygun daha küçük ekran da bulunamadı");
+    }
 }
