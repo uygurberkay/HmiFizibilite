@@ -23,8 +23,12 @@ public class TerminalArtifact extends Artifact {
 
     @OPERATION
     void goster(String metin) {
-        // Jason ondalığı noktayla yazar: 4.3 -> 4,3. Üç haneli gruplar (2.400) binlik sayılır, değişmez.
-        System.out.println("\nAsistan: " + metin.replaceAll("(?<![\\d.])(\\d+)\\.(\\d{1,2})(?![\\d.]\\d|\\d)", "$1,$2"));
+        System.out.println("\nAsistan: " + virgullu(metin).replace("\n", "\n         "));
+    }
+
+    /** Jason ondalığı noktayla yazar: 4.3 -> 4,3. Üç haneli gruplar (2.400) binlik sayılır, değişmez. */
+    static String virgullu(String metin) {
+        return metin.replaceAll("(?<![\\d.])(\\d+)\\.(\\d{1,2}|\\d{4,})(?![\\d.]\\d|\\d)", "$1,$2");
     }
 
     @INTERNAL_OPERATION
