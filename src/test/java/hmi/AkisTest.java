@@ -1,33 +1,46 @@
 package hmi;
 
+import static org.junit.jupiter.api.Assertions.*;
+
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.InputStreamReader;
 import java.io.PrintStream;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpRequest.BodyPublishers;
+import java.net.http.HttpResponse;
+import java.net.http.HttpResponse.BodyHandlers;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-/** Uygulamayı gerçek ajanlar ve data/parcalar.csv ile başlatır, terminalden konuşur. */
+/** Uygulamayı gerçek ajanlar ve data/parcalar.csv ile başlatır, terminalden ve arayüzün HTTP adreslerinden konuşur. */
 class AkisTest {
 
     private Process surec;
     private BufferedReader cikti;
     private PrintStream girdi;
+    private String adres;
 
     @BeforeEach
     void baslat() throws Exception {
         new File("log").mkdirs();
         ProcessBuilder uygulama = new ProcessBuilder(Path.of(System.getProperty("java.home"), "bin", "java").toString(),
-            "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-cp", System.getProperty("java.class.path"),
+            "-Dhmi.port=0", "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-cp", System.getProperty("java.class.path"),
             "jacamo.infra.JaCaMoLauncher", "main.jcm").redirectErrorStream(true);
         uygulama.environment().remove("GEMINI_API_KEY"); // test her bilgisayarda internetsiz ve aynı çalışsın
         surec = uygulama.start();
         cikti = new BufferedReader(new InputStreamReader(surec.getInputStream(), StandardCharsets.UTF_8));
         girdi = new PrintStream(surec.getOutputStream(), true, StandardCharsets.UTF_8);
-        bekle("Merhaba", 40);
+        String satir = bekle("Arayüz: http", 40);
+        adres = satir.substring(satir.indexOf("http")).trim();
+        bekle("Merhaba", 10);
     }
 
     @AfterEach
@@ -35,7 +48,7 @@ class AkisTest {
         surec.destroyForcibly();
     }
 
-    private void bekle(String metin, int saniye) throws Exception {
+    private String bekle(String metin, int saniye) throws Exception {
         StringBuilder okunan = new StringBuilder();
         long son = System.nanoTime() + saniye * 1_000_000_000L;
         while (System.nanoTime() < son) {
@@ -45,7 +58,7 @@ class AkisTest {
             }
             String s = cikti.readLine();
             if (s == null) break;
-            if (s.contains(metin)) return;
+            if (s.contains(metin)) return s;
             okunan.append(s).append('\n');
         }
         throw new AssertionError("Beklenen metin gelmedi: " + metin + "\nGelen:\n" + okunan);
@@ -82,5 +95,64 @@ class AkisTest {
         bekle("Alternatif öneri: 5 inç ekran, 49 USD, 14 gün", 10);
         yaz("bütçem 45 dolar", "Alternatif öneri: 4,3 inç ekran, 38 USD, 14 gün"); // 7 ve 5 inç elenir
         yaz("bütçem 30 dolar", "Uygun daha küçük ekran da bulunamadı");
+    }
+
+    @Test
+    void arayuzdenDemo() throws Exception {
+        assertTrue(iste("GET", "/", null, null).body().contains("<title>HMI Fizibilite Asistanı</title>"));
+        assertEquals(415, iste("POST", "/mesaj", "text/plain", "{\"metin\":\"evet\"}").statusCode());
+        assertEquals(400, iste("POST", "/mesaj", "application/json", "{\"metin\":3").statusCode());
+        assertEquals(400, iste("POST", "/mesaj", "application/json", "{\"metin\":\"  \"}").statusCode());
+
+        gonder("Fabrika için 4,3 inç, bütçem 50 dolar");
+        durumBekle("onay_bekliyor", 0);
+        gonder("Onaylıyorum");
+        assertEquals(38, tasarim(durumBekle("onay_bekliyor", 1), 0).get("maliyet_usd").getAsDouble());
+
+        gonder("Ekranı 7 inç yapalım, bütçe aynı kalsın");
+        JsonObject d = durumBekle("onay_bekliyor", 2);
+        assertEquals(2, d.getAsJsonArray("tasarimlar").size());
+        assertEquals(7, tasarim(d, 0).get("inc").getAsDouble());
+        assertEquals(57, tasarim(d, 0).get("maliyet_usd").getAsDouble());
+        assertFalse(tasarim(d, 0).get("uygun").getAsBoolean());
+        assertEquals(5, tasarim(d, 1).get("inc").getAsDouble());
+        assertEquals("MCU02", tasarim(d, 1).get("islemci").getAsString());
+        assertTrue(tasarim(d, 1).get("uygun").getAsBoolean());
+        assertTrue(d.get("olaylar").toString().contains(
+            "{\"ajan\":\"tedarik\",\"tur\":\"hata\",\"metin\":\"Çözüm yok: bütçe aşımı, 57 USD\"}"));
+
+        gonder("Onaylıyorum");
+        assertTrue(durumBekle("tamamlandi", 2).get("rapor").getAsString().contains("Maliyet       49 / 50 USD"));
+
+        yaz("bütçem 60 dolar", "Tasarım hazır: 5 inç"); // terminal ve arayüz aynı konuşmayı paylaşır
+        d = durumBekle("onay_bekliyor", 3);
+        assertTrue(d.get("sohbet").toString().contains("{\"kim\":\"kullanici\",\"metin\":\"bütçem 60 dolar\"}"));
+        assertTrue(d.get("rapor").isJsonNull());
+    }
+
+    private HttpResponse<String> iste(String yontem, String yol, String tur, String govde) throws Exception {
+        HttpRequest.Builder istek = HttpRequest.newBuilder(URI.create(adres + yol))
+            .method(yontem, govde == null ? BodyPublishers.noBody() : BodyPublishers.ofString(govde));
+        if (tur != null) istek.header("Content-Type", tur);
+        return HttpClient.newHttpClient().send(istek.build(), BodyHandlers.ofString(StandardCharsets.UTF_8));
+    }
+
+    private void gonder(String metin) throws Exception {
+        assertEquals(200, iste("POST", "/mesaj", "application/json", "{\"metin\":\"" + metin + "\"}").statusCode());
+    }
+
+    private JsonObject durumBekle(String asama, int rev) throws Exception {
+        String son = "";
+        for (int i = 0; i < 200; i++) {
+            son = iste("GET", "/durum", null, null).body();
+            JsonObject d = JsonParser.parseString(son).getAsJsonObject();
+            if (d.get("asama").getAsString().equals(asama) && d.get("rev").getAsInt() == rev) return d;
+            Thread.sleep(50);
+        }
+        throw new AssertionError("Beklenen durum gelmedi: " + asama + ", rev " + rev + "\nSon durum: " + son);
+    }
+
+    private static JsonObject tasarim(JsonObject durum, int sira) {
+        return durum.getAsJsonArray("tasarimlar").get(sira).getAsJsonObject();
     }
 }

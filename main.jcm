@@ -4,16 +4,19 @@ mas hmi_fizibilite {
     agent gereksinim {
         focus: hmi.terminal
         focus: hmi.llm
+        focus: hmi.ui
         focus: hmi.pano
     }
 
     agent tasarim {
+        focus: hmi.ui
         focus: hmi.pano
         focus: hmi.hesap
         focus: hmi.katalog
     }
 
     agent tedarik {
+        focus: hmi.ui
         focus: hmi.pano
         focus: hmi.katalog
     }
@@ -21,6 +24,7 @@ mas hmi_fizibilite {
     workspace hmi {
         artifact pano: hmi.GereksinimPanosu()
         artifact terminal: hmi.TerminalArtifact()
+        artifact ui: hmi.UiArtifact(8080)
         artifact llm: hmi.LlmArtifact()
         artifact hesap: hmi.CalculationArtifact()
         artifact katalog: hmi.CatalogArtifact("data/parcalar.csv")
