@@ -11,25 +11,30 @@
     <- .wait(rev(N) & N >= R, 5000);
        !ilk_tasarim(R).
 -!tasarla(R)
-    <- .print("Pano rev ", R, " değerine ulaşmadı, istek bırakıldı.").
+    <- .concat("Pano rev ", R, " değerine ulaşmadı, istek bırakıldı.", Olay);
+       !olay("hata", Olay).
 
 +!ilk_tasarim(R) : rev(R) & ekran(I)
     <- -+istenen(R, I);
        !parca_iste(R, I).
 +!ilk_tasarim(R)
-    <- .print("Eski istek atlandı, rev ", R).
+    <- .concat("Eski istek atlandı, rev ", R, Olay);
+       !olay("bilgi", Olay).
 
 +!parca_iste(R, I) : rev(R)
     <- -+istek(R, I);
        ekran_bilgisi(I, Genislik, Yukseklik, KartYuku);
        hesapla_ram(Genislik, Yukseklik, MinRam);
        hesapla_guc(KartYuku, MinGuc);
-       .print(I, " inç için en az ", MinRam, " KiB RAM ve ", MinGuc, " W güç gerekli");
+       .concat(I, " inç için en az ", MinRam, " KiB RAM ve ", MinGuc, " W güç gerekli", Olay);
+       !olay("bilgi", Olay);
        .send(tedarik, achieve, parca_bul(R, I, MinRam, MinGuc)).
 +!parca_iste(R, _)
-    <- .print("Eski istek atlandı, rev ", R).
+    <- .concat("Eski istek atlandı, rev ", R, Olay);
+       !olay("bilgi", Olay).
 -!parca_iste(R, _)[error_msg(Hata)]
-    <- .print("Tasarım yapılamadı: ", Hata);
+    <- .concat("Tasarım yapılamadı: ", Hata, Olay);
+       !olay("hata", Olay);
        !cozumsuz(R, "parca_yok", 0).
 
 /* Tedarik ajanından gelen sonuçlar; aynı mesaj yeniden gelebilsin diye belief silinir */
@@ -44,7 +49,8 @@
 +!ilet(R, P, M, S) : istek(R, I)
     <- .send(gereksinim, tell, alternatif(R, I, P, M, S)).
 +!ilet(R, _, _, _)
-    <- .print("Eski çözüm yok sayıldı, rev ", R).
+    <- .concat("Eski çözüm yok sayıldı, rev ", R, Olay);
+       !olay("bilgi", Olay).
 
 @cozum_yok[atomic]
 +cozum_yok(R, Neden, D)[source(tedarik)]
@@ -58,7 +64,8 @@
 +!cozumsuz(R, _, _) : istek(R, I)
     <- !!yeniden_planla(R, I).
 +!cozumsuz(R, _, _)
-    <- .print("Eski çözüm yok sayıldı, rev ", R).
+    <- .concat("Eski çözüm yok sayıldı, rev ", R, Olay);
+       !olay("bilgi", Olay).
 
 /* Yeniden planlama */
 
@@ -66,15 +73,24 @@
     <- kucuk_ekran(I, Kucuk);
        !dene(R, Kucuk).
 +!yeniden_planla(R, _)
-    <- .print("Eski istek atlandı, rev ", R).
+    <- .concat("Eski istek atlandı, rev ", R, Olay);
+       !olay("bilgi", Olay).
 -!yeniden_planla(R, _)[error_msg(Hata)]
-    <- .print("Yeniden planlanamadı: ", Hata).
+    <- .concat("Yeniden planlanamadı: ", Hata, Olay);
+       !olay("hata", Olay).
 
 +!dene(R, 0)
-    <- .print("Uygun daha küçük ekran da bulunamadı, rev ", R).
+    <- .concat("Uygun daha küçük ekran da bulunamadı, rev ", R, Olay);
+       !olay("hata", Olay).
 +!dene(R, Kucuk)
-    <- .print("Yeni plan: ", Kucuk, " inç denenecek");
+    <- .concat("Yeni plan: ", Kucuk, " inç denenecek", Olay);
+       !olay("bilgi", Olay);
        !parca_iste(R, Kucuk).
+
+// Olay hem terminale hem arayüze yazılır. Tur: "bilgi", "hata", "basari"
++!olay(Tur, Metin)
+    <- .print(Metin);
+       olay_yaz(Tur, Metin).
 
 { include("$jacamo/templates/common-cartago.asl") }
 { include("$jacamo/templates/common-moise.asl") }

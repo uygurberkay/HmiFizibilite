@@ -41,13 +41,15 @@ neden_metni(_, _, "Katalogda bu koşullara uyan parça yok.").
 +rev(0)
     <- .print("hazır");
        dinle;
-       goster("Merhaba, nasıl bir kontrol paneli istiyorsunuz? Örnek: Fabrika için 4,3 inç ekran, bütçem 50 dolar.").
+       arayuzu_ac;
+       !soyle("Merhaba, nasıl bir kontrol paneli istiyorsunuz? Örnek: Fabrika için 4,3 inç ekran, bütçem 50 dolar.").
 
 /* Kullanıcı mesajları: atomic, art arda gelen mesajlar birbirine karışmasın */
 
 @mesaj[atomic]
 +mesaj(M)
-    <- anla(M, Niyet, Alanlar);
+    <- sohbet_yaz("kullanici", M);
+       anla(M, Niyet, Alanlar);
        !isle(Niyet, Alanlar).
 
 +!isle(_, Alanlar) : Alanlar \== []
@@ -58,20 +60,20 @@ neden_metni(_, _, "Katalogda bu koşullara uyan parça yok.").
 +!isle("onay", _) : asama(oneri_onayi)
     <- !tasarimi_onayla.
 +!isle("ret", _) : asama(kosul_onayi)
-    <- goster("Hangi koşulu değiştirelim? Örnek: CAN olsun, 20 gün.").
+    <- !soyle("Hangi koşulu değiştirelim? Örnek: CAN olsun, 20 gün.").
 +!isle("ret", _) : asama(oneri_onayi)
-    <- goster("Tasarım onaylanmadı. Neyi değiştirelim? Örnek: 7 inç olsun, bütçem 60 dolar.").
+    <- !soyle("Tasarım onaylanmadı. Neyi değiştirelim? Örnek: 7 inç olsun, bütçem 60 dolar.").
 +!isle(_, _) : asama(bilgi) & eksik_sorular(L)
-    <- goster("Bunu anlayamadım.");
+    <- !soyle("Bunu anlayamadım.");
        !sor(L).
 +!isle(_, _) : asama(tasarim)
-    <- goster("Tasarım henüz hazırlanıyor.").
+    <- !soyle("Tasarım henüz hazırlanıyor.").
 +!isle(_, _) : asama(tamamlandi)
-    <- goster("Tasarım onaylandı. Değişiklik için yeni değeri yazabilirsiniz, örneğin 5 inç.").
+    <- !soyle("Tasarım onaylandı. Değişiklik için yeni değeri yazabilirsiniz, örneğin 5 inç.").
 +!isle(_, _) : asama(cozum_yok)
-    <- goster("Devam etmek için bir koşulu değiştirin, örneğin bütçem 60 dolar.").
+    <- !soyle("Devam etmek için bir koşulu değiştirin, örneğin bütçem 60 dolar.").
 +!isle(_, _)
-    <- goster("Bunu anlayamadım. Onaylıyorsanız evet yazın veya değişikliği belirtin.").
+    <- !soyle("Bunu anlayamadım. Onaylıyorsanız evet yazın veya değişikliği belirtin.").
 
 // Aynı değer yeniden söylendi: değişiklik yok, yalnızca artık kullanıcının tercihi.
 +!guncelle(A, D) : taslak(A, D, _)
@@ -97,10 +99,11 @@ neden_metni(_, _, "Katalogda bu koşullara uyan parça yok.").
 +!degerlendir : degisti
     <- !gereksinimleri_yayinla.
 +!degerlendir
-    <- goster("Bu değerler zaten geçerli.").
+    <- !soyle("Bu değerler zaten geçerli.").
 
 +!sor(Sorular) : birlesik(Sorular, " ", Metin)
-    <- goster(Metin).
+    <- !olay("bilgi", "Eksik bilgi soruldu");
+       !soyle(Metin).
 
 +!onerileri_ekle : taslak("kullanim", K, _)
     <- for (onerilen(K, A, D) & not taslak(A, _, _)) { +taslak(A, D, oneri) }.
@@ -108,10 +111,11 @@ neden_metni(_, _, "Katalogda bu koşullara uyan parça yok.").
 +!kosullari_sor
     :  taslak("kullanim", K, _) & kullanim_adi(K, Ad) & taslak("ekran", E, _) & taslak("butce", B, _) &
        taslak("besleme", V, _) & taslak("haberlesme", H, _) & taslak("sure", G, _)
-    <- -+asama(kosul_onayi);
-       .concat("Kullanım: ", Ad, ", ekran: ", E, " inç, bütçe: ", B, " USD.\n         Koşullar: ", V,
+    <- !asamaya_gec(kosul_onayi);
+       .concat("Kullanım: ", Ad, ", ekran: ", E, " inç, bütçe: ", B, " USD.\nKoşullar: ", V,
                " V besleme, ", H, " bağlantısı, en fazla ", G, " gün teslim süresi. Uygun mu?", M);
-       goster(M).
+       !olay("bilgi", "Koşullar onaya sunuldu");
+       !soyle(M).
 
 /* Panoya yazma: yeni rev, tasarım ajanını başlatır */
 
@@ -119,13 +123,19 @@ neden_metni(_, _, "Katalogda bu koşullara uyan parça yok.").
     <- .abolish(degisti);
        +kosullar_onayli;
        .abolish(bekleyen(_, _, _, _));
-       -+asama(tasarim);
+       !asamaya_gec(tasarim);
        for (taslak(A, D, _) & A \== "kullanim") { yaz(A, D) };
-       goster("Gereksinimler kaydedildi, tasarım hazırlanıyor.");
+       !soyle("Gereksinimler kaydedildi, tasarım hazırlanıyor.");
        yayinla.
 
 +rev(N) : N > 0
-    <- .send(tasarim, achieve, tasarla(N)).
+    <- ?ekran(I);
+       ?butce(B);
+       ?sure(G);
+       kosullar_yaz(N, B, G);
+       .concat("Yeni gereksinim: ", I, " inç, ", B, " USD, ", G, " gün, Rev ", N, Olay);
+       !olay("bilgi", Olay);
+       .send(tasarim, achieve, tasarla(N)).
 
 /* Tasarım ajanından gelen sonuçlar: eski rev'e ait olanlar yok sayılır */
 
@@ -141,11 +151,12 @@ neden_metni(_, _, "Katalogda bu koşullara uyan parça yok.").
 
 +!sonuc(R, Baslik, I, P, M, S) : gecerli(R)
     <- -+bekleyen(I, P, M, S);
-       -+asama(oneri_onayi);
+       !asamaya_gec(oneri_onayi);
        .concat(Baslik, ": ", I, " inç ekran, ", M, " USD, ", S, " gün. Onaylıyor musunuz?", T);
-       goster(T).
+       !soyle(T).
 +!sonuc(R, _, _, _, _, _)
-    <- .print("Eski sonuç yok sayıldı, rev ", R).
+    <- .concat("Eski sonuç yok sayıldı, rev ", R, Olay);
+       !olay("bilgi", Olay).
 
 @cozum_yok[atomic]
 +cozum_yok(R, Neden, D)[source(tasarim)]
@@ -153,28 +164,49 @@ neden_metni(_, _, "Katalogda bu koşullara uyan parça yok.").
        !cozumsuz(R, Neden, D).
 
 +!cozumsuz(R, Neden, D) : gecerli(R) & neden_metni(Neden, D, T)
-    <- -+asama(cozum_yok);
-       goster(T).
+    <- !asamaya_gec(cozum_yok);
+       !soyle(T).
 +!cozumsuz(R, _, _)
-    <- .print("Eski sonuç yok sayıldı, rev ", R).
+    <- .concat("Eski sonuç yok sayıldı, rev ", R, Olay);
+       !olay("bilgi", Olay).
 
 /* Onay ve rapor: sayılar yalnızca ajanın bildiklerinden gelir */
 
 +!tasarimi_onayla
     :  bekleyen(I, P, M, S) & butce(B) & sure(G) & besleme(V) & haberlesme(H) &
        birlesik(P, ", ", Parcalar)
-    <- -+asama(tamamlandi);
-       .abolish(taslak("ekran", _, _));
+    <- .abolish(taslak("ekran", _, _));
        +taslak("ekran", I, kullanici);
        yaz("ekran", I);
-       .concat("Tasarım onaylandı.\n",
-               "         Ekran         ", I, " inç\n",
-               "         Besleme       ", V, " V\n",
-               "         Haberleşme    ", H, "\n",
-               "         Parçalar      ", Parcalar, "\n",
-               "         Maliyet       ", M, " / ", B, " USD\n",
-               "         Teslim        ", S, " / ", G, " gün", T);
-       goster(T).
+       .concat("Ekran         ", I, " inç\n",
+               "Besleme       ", V, " V\n",
+               "Haberleşme    ", H, "\n",
+               "Parçalar      ", Parcalar, "\n",
+               "Maliyet       ", M, " / ", B, " USD\n",
+               "Teslim        ", S, " / ", G, " gün", Rapor);
+       .concat("Tasarım onaylandı.\n", Rapor, T);
+       goster(T);
+       rapor_yaz(Rapor);
+       sohbet_yaz("asistan", "Tasarım onaylandı. Rapor aşağıda.");
+       .concat(I, " inç tasarım onaylandı", Olay);
+       !olay("basari", Olay);
+       !asamaya_gec(tamamlandi).
+
+/* Terminal ve arayüz birlikte güncellenir */
+
++!soyle(Metin)
+    <- goster(Metin);
+       sohbet_yaz("asistan", Metin).
+
++!asamaya_gec(A)
+    <- -+asama(A);
+       .term2string(A, Ad);
+       asama_yaz(Ad).
+
+// Olay hem terminale hem arayüze yazılır. Tur: "bilgi", "hata", "basari"
++!olay(Tur, Metin)
+    <- .print(Metin);
+       olay_yaz(Tur, Metin).
 
 { include("$jacamo/templates/common-cartago.asl") }
 { include("$jacamo/templates/common-moise.asl") }

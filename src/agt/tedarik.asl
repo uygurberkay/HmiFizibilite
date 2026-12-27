@@ -9,20 +9,33 @@
        ?butce(B);
        ?sure(G);
        parca_sec(I, MinRam, MinGuc, H, B, G, Durum, Parcalar, Maliyet, Sure);
+       tasarim_yaz(R, I, MinRam, Parcalar, Maliyet, Sure, Durum);
        !bildir(R, Durum, Parcalar, Maliyet, Sure).
 -!parca_bul(R, _, _, _)[error_msg(Hata)]
-    <- .print("Parça aranamadı: ", Hata);
+    <- .concat("Parça aranamadı: ", Hata, M);
+       !olay("hata", M);
        .send(tasarim, tell, cozum_yok(R, "parca_yok", 0)).
 
 +!bildir(R, "uygun", P, M, S)
-    <- .print("Çözüm bulundu: ", M, " USD, ", S, " gün");
+    <- .concat("Çözüm bulundu: ", M, " USD, ", S, " gün", T);
+       !olay("basari", T);
        .send(tasarim, tell, cozum(R, P, M, S)).
 +!bildir(R, "sure_asimi", _, _, S)
-    <- .print("Çözüm yok: süre aşımı, ", S, " gün");
+    <- .concat("Çözüm yok: süre aşımı, ", S, " gün", T);
+       !olay("hata", T);
        .send(tasarim, tell, cozum_yok(R, "sure_asimi", S)).
-+!bildir(R, Neden, _, M, _)
-    <- .print("Çözüm yok: ", Neden, ", ", M, " USD");
-       .send(tasarim, tell, cozum_yok(R, Neden, M)).
++!bildir(R, "butce_asimi", _, M, _)
+    <- .concat("Çözüm yok: bütçe aşımı, ", M, " USD", T);
+       !olay("hata", T);
+       .send(tasarim, tell, cozum_yok(R, "butce_asimi", M)).
++!bildir(R, "parca_yok", _, _, _)
+    <- !olay("hata", "Çözüm yok: uygun parça yok");
+       .send(tasarim, tell, cozum_yok(R, "parca_yok", 0)).
+
+// Olay hem terminale hem arayüze yazılır. Tur: "bilgi", "hata", "basari"
++!olay(Tur, Metin)
+    <- .print(Metin);
+       olay_yaz(Tur, Metin).
 
 { include("$jacamo/templates/common-cartago.asl") }
 { include("$jacamo/templates/common-moise.asl") }
