@@ -51,6 +51,7 @@ Onayla düğmesi `POST /mesaj` ile `Onaylıyorum`, Reddet düğmesi `Reddediyoru
 - `kim`: `kullanici` veya `asistan`.
 - `ajan`: `gereksinim`, `tasarim` veya `tedarik`.
 - `tur`: `bilgi`, `hata` veya `basari`.
+- `rapor`: düz metin, satırlar `\n` ile ayrılır.
 - `butce_usd`, `sure_limiti_gun` ve `rapor` boş (`null`) olabilir. Listeler boş olabilir.
 
 **Örnek modu:** `UiArtifact` hazır olmadan sayfayı deneyebilmek için. Sayfa `index.html?ornek=1` ile açılırsa sunucuya bağlanmasın. Üstte "Örnek veri" yazısı ve bir "Sonraki sahne" düğmesi göstersin. Sahneler:

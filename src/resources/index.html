@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HMI Fizibilite Asistanı</title>
+<style>
+  :root {
+    --zemin: #eef1f3; --yuzey: #fff; --yazi: #17242c; --soluk: #51626c; --cizgi: #cbd4d9;
+    --vurgu: #0b5c74; --vurgu-acik: #dff0f5;
+    --basari: #17663a; --basari-acik: #e2f3e8; --hata: #a8201a; --hata-acik: #fbe6e4;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--zemin); color: var(--yazi); font: 18px/1.45 system-ui, "Segoe UI", sans-serif; }
+  header, main { max-width: 1400px; margin: 0 auto; padding: 14px 24px; }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+  h1 { font-size: 24px; margin: 0 auto 0 0; }
+  h2 { font-size: 20px; margin: 0 0 10px; }
+  .rozet { padding: 3px 12px; border-radius: 6px; background: var(--vurgu-acik); color: var(--vurgu); font-weight: 600; }
+  .rozet.kopuk { background: var(--hata-acik); color: var(--hata); }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; padding-top: 0; }
+  section { background: var(--yuzey); border: 1px solid var(--cizgi); border-radius: 10px; padding: 16px; min-width: 0; }
+  .panel { display: flex; flex-direction: column; height: 400px; }
+  .genis { grid-column: 1 / -1; }
+  ol { list-style: none; margin: 0; padding: 0 4px 0 0; flex: 1; overflow-y: auto; overflow-wrap: anywhere; }
+  .bos { color: var(--soluk); margin: 0; }
+
+  #sohbet { display: flex; flex-direction: column; gap: 8px; }
+  #sohbet li { max-width: 85%; padding: 8px 14px; border-radius: 10px; white-space: pre-wrap; background: var(--zemin); align-self: flex-start; }
+  #sohbet li.kullanici { background: var(--vurgu); color: #fff; align-self: flex-end; }
+  #sohbet .kim { display: block; font-size: 16px; font-weight: 600; }
+
+  #olaylar li { display: grid; grid-template-columns: 110px 1fr auto; gap: 12px; align-items: start; padding: 8px 0 8px 10px; border-left: 4px solid var(--cizgi); border-bottom: 1px solid var(--zemin); }
+  #olaylar .ajan { font-weight: 600; }
+  #olaylar .tur { font-size: 16px; font-weight: 600; padding: 0 8px; border-radius: 4px; }
+  #olaylar .hata { border-left-color: var(--hata); }
+  #olaylar .hata .tur { background: var(--hata-acik); color: var(--hata); }
+  #olaylar .basari { border-left-color: var(--basari); }
+  #olaylar .basari .tur { background: var(--basari-acik); color: var(--basari); }
+
+  .dugmeler, form { display: flex; gap: 10px; margin-top: 10px; }
+  input, button { font: inherit; min-height: 44px; border-radius: 8px; border: 1px solid var(--soluk); padding: 6px 16px; }
+  input { flex: 1; min-width: 0; background: #fff; color: inherit; }
+  button { background: #fff; color: var(--yazi); font-weight: 600; cursor: pointer; }
+  button.ana { background: var(--vurgu); border-color: var(--vurgu); color: #fff; }
+  button:disabled { opacity: .55; cursor: default; }
+  :focus-visible { outline: 3px solid #e08a00; outline-offset: 2px; }
+  #uyari { color: var(--hata); margin: 8px 0 0; }
+
+  .kaydir { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: 7px 14px; border-bottom: 1px solid var(--cizgi); white-space: nowrap; }
+  tbody th { font-weight: 400; color: var(--soluk); width: 210px; }
+  thead th { font-size: 20px; }
+  .iyi { color: var(--basari); font-weight: 600; }
+  .kotu { color: var(--hata); font-weight: 600; }
+  #rapor { margin: 0; font: 17px/1.5 ui-monospace, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+  @media (max-width: 800px) {
+    header, main { padding-left: 12px; padding-right: 12px; }
+    main { grid-template-columns: minmax(0, 1fr); }
+    #olaylar li { grid-template-columns: 1fr auto; }
+    #olaylar .metin { grid-column: 1 / -1; grid-row: 2; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>HMI Fizibilite Asistanı</h1>
+  <span id="ornek" class="rozet" hidden>Örnek veri</span>
+  <button id="sonraki" type="button" hidden>Sonraki sahne</button>
+  <span id="durum" class="rozet" role="status">Bağlantı bekleniyor</span>
+</header>
+<main>
+  <section class="panel" aria-labelledby="b1">
+    <h2 id="b1">Sohbet</h2>
+    <ol id="sohbet" role="log" aria-labelledby="b1" tabindex="0"></ol>
+    <div id="onay" class="dugmeler" hidden>
+      <button id="onayla" type="button" class="ana">Onayla</button>
+      <button id="reddet" type="button">Reddet</button>
+    </div>
+    <p id="uyari" role="alert" hidden></p>
+    <form id="form">
+      <input id="metin" aria-label="Mesajınız" placeholder="Mesajınızı yazın" autocomplete="off">
+      <button id="gonder" class="ana">Gönder</button>
+    </form>
+  </section>
+  <section class="panel" aria-labelledby="b2">
+    <h2 id="b2">Ajan olayları</h2>
+    <p id="olay-yok" class="bos">Henüz olay yok.</p>
+    <ol id="olaylar" role="log" aria-labelledby="b2" tabindex="0"></ol>
+  </section>
+  <section class="genis" aria-labelledby="b3">
+    <h2 id="b3">Tasarım karşılaştırması</h2>
+    <p id="tasarim-yok" class="bos">Henüz tasarım yok.</p>
+    <div class="kaydir"><table id="tablo" aria-labelledby="b3" hidden><thead></thead><tbody></tbody></table></div>
+  </section>
+  <section id="rapor-bolumu" class="genis" aria-labelledby="b4" hidden>
+    <h2 id="b4">Rapor</h2>
+    <p id="rapor"></p>
+  </section>
+</main>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const ornekModu = new URLSearchParams(location.search).get("ornek") === "1";
+const ASAMA = { bilgi_bekliyor: "Bilgi bekleniyor", hesaplaniyor: "Hesaplanıyor", onay_bekliyor: "Onay bekleniyor", tamamlandi: "Tamamlandı" };
+const AJAN = { gereksinim: "Gereksinim", tasarim: "Tasarım", tedarik: "Tedarik" };
+const TUR = { bilgi: "Bilgi", hata: "Hata", basari: "Başarılı" };
+let sonDurum = "";
+
+// Sunucudan gelen her metin textContent ile yazılır, HTML olarak yorumlanmaz.
+function oge(etiket, sinif, metin) {
+  const e = document.createElement(etiket);
+  if (sinif) e.className = sinif;
+  if (metin !== undefined) e.textContent = metin;
+  return e;
+}
+const sayi = n => n == null ? "—" : n.toLocaleString("tr-TR");
+
+/* Ekranı güncelleme */
+
+const alttaMi = liste => liste.scrollHeight - liste.scrollTop - liste.clientHeight < 40;
+
+// Değişmeyen satırlara dokunmaz: ekran okuyucu yalnızca yenileri okur, kaydırma yeri korunur.
+function listele(liste, ogeler, yap, altta = alttaMi(liste)) {
+  ogeler.forEach((x, i) => {
+    const anahtar = JSON.stringify(x), eski = liste.children[i];
+    if (eski && eski.anahtar === anahtar) return;
+    const yeni = yap(x);
+    yeni.anahtar = anahtar;
+    if (eski) eski.replaceWith(yeni); else liste.append(yeni);
+  });
+  while (liste.children.length > ogeler.length) liste.lastChild.remove();
+  if (altta) liste.scrollTop = liste.scrollHeight;
+}
+
+function mesajYap(m) {
+  const li = oge("li", m.kim === "kullanici" ? "kullanici" : "asistan");
+  li.append(oge("span", "kim", m.kim === "kullanici" ? "Siz" : "Asistan"), m.metin);
+  return li;
+}
+
+function olayYap(o) {
+  const li = oge("li", o.tur in TUR ? o.tur : "bilgi");
+  li.append(oge("span", "ajan", AJAN[o.ajan] || o.ajan), oge("span", "metin", o.metin), oge("span", "tur", TUR[o.tur] || o.tur));
+  return li;
+}
+
+function tabloyuCiz(d) {
+  const t = d.tasarimlar;
+  $("tasarim-yok").hidden = t.length > 0;
+  $("tablo").hidden = t.length === 0;
+  const sinirli = (deger, sinir, birim) => ({
+    metin: sayi(deger) + (sinir == null ? "" : " / " + sayi(sinir)) + " " + birim,
+    sinif: deger != null && sinir != null && deger > sinir ? "kotu" : ""
+  });
+  const satirlar = [
+    ["İşlemci", x => ({ metin: x.islemci || "—" })],
+    ["Güç kaynağı", x => ({ metin: x.guc_kaynagi || "—" })],
+    ["RAM ihtiyacı", x => ({ metin: sayi(x.ram_ihtiyaci_kib) + " KiB" })],
+    ["Maliyet / bütçe", x => sinirli(x.maliyet_usd, d.butce_usd, "USD")],
+    ["Teslim / sınır", x => sinirli(x.sure_gun, d.sure_limiti_gun, "gün")],
+    ["Sonuç", x => x.uygun ? { metin: "✓ Uygun", sinif: "iyi" } : { metin: "✗ Uygun değil", sinif: "kotu" }]
+  ];
+  const baslik = oge("tr");
+  baslik.append(oge("th", "", "Ekran"), ...t.map(x => oge("th", "", sayi(x.inc) + " inç")));
+  baslik.querySelectorAll("th").forEach(h => h.scope = "col");
+  $("tablo").tHead.replaceChildren(baslik);
+  $("tablo").tBodies[0].replaceChildren(...satirlar.map(([ad, hucre]) => {
+    const tr = oge("tr"), th = oge("th", "", ad);
+    th.scope = "row";
+    tr.append(th, ...t.map(x => { const h = hucre(x); return oge("td", h.sinif, h.metin); }));
+    return tr;
+  }));
+}
+
+function goster(d) {
+  $("durum").textContent = (ASAMA[d.asama] || d.asama) + (d.rev ? " · Rev " + d.rev : "");
+  $("durum").classList.remove("kopuk");
+  const yeni = JSON.stringify(d);
+  if (yeni === sonDurum) return;
+
+  const sohbetAltta = alttaMi($("sohbet")); // düğmeler açılınca liste kısalır, önce bakılır
+  listele($("olaylar"), d.olaylar, olayYap);
+  $("olay-yok").hidden = d.olaylar.length > 0;
+  tabloyuCiz(d);
+  const onayVar = d.asama === "onay_bekliyor";
+  if (!onayVar && $("onay").contains(document.activeElement)) $("metin").focus();
+  $("onay").hidden = !onayVar;
+  listele($("sohbet"), d.sohbet, mesajYap, sohbetAltta);
+  $("rapor-bolumu").hidden = !d.rapor;
+  $("rapor").textContent = d.rapor || "";
+  sonDurum = yeni;
+}
+
+/* Sunucuyla konuşma */
+
+async function yenile() {
+  try {
+    const y = await fetch("/durum", { cache: "no-store", signal: AbortSignal.timeout(3000) });
+    if (!y.ok) throw new Error("HTTP " + y.status);
+    goster(await y.json());
+  } catch {
+    $("durum").textContent = "Bağlantı bekleniyor";
+    $("durum").classList.add("kopuk");
+  }
+}
+
+async function dongu() {
+  await yenile();
+  setTimeout(dongu, 1000);
+}
+
+function uyar(metin) {
+  const liste = $("sohbet"), altta = alttaMi(liste);
+  $("uyari").textContent = metin;
+  $("uyari").hidden = !metin;
+  if (altta) liste.scrollTop = liste.scrollHeight;
+}
+
+// Gönderildiyse true döner; gönderilemezse yazılan metin kutuda kalır.
+async function gonder(metin) {
+  if (ornekModu) {
+    uyar("Örnek modunda mesaj gönderilmez. Sonraki sahne düğmesini kullanın.");
+    return false;
+  }
+  const dugmeler = [$("gonder"), $("onayla"), $("reddet")];
+  dugmeler.forEach(b => b.disabled = true);
+  uyar("");
+  try {
+    const y = await fetch("/mesaj", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ metin }), signal: AbortSignal.timeout(5000)
+    });
+    if (!y.ok) throw new Error("HTTP " + y.status);
+    await yenile();
+    return true;
+  } catch {
+    uyar("Mesaj gönderilemedi. Yeniden deneyin.");
+    return false;
+  } finally {
+    dugmeler.forEach(b => b.disabled = false);
+  }
+}
+
+$("form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const kutu = $("metin"), yazilan = kutu.value;
+  if (!yazilan.trim() || $("gonder").disabled) return;
+  if (await gonder(yazilan.trim()) && kutu.value === yazilan) kutu.value = "";
+});
+$("onayla").addEventListener("click", () => gonder("Onaylıyorum"));
+$("reddet").addEventListener("click", () => gonder("Reddediyorum"));
+
+/* Örnek modu: sunucu olmadan dört sahne */
+
+function ornekSahneler() {
+  const k = metin => ({ kim: "kullanici", metin }), a = metin => ({ kim: "asistan", metin });
+  const o = (ajan, tur, metin) => ({ ajan, tur, metin });
+  const t43 = { inc: 4.3, islemci: "MCU01", guc_kaynagi: "PSU01", ram_ihtiyaci_kib: 510, maliyet_usd: 38, sure_gun: 14, uygun: true };
+  const t7 = { inc: 7, islemci: "MCU03", guc_kaynagi: "PSU02", ram_ihtiyaci_kib: 2400, maliyet_usd: 57, sure_gun: 21, uygun: false };
+  const t5 = { inc: 5, islemci: "MCU02", guc_kaynagi: "PSU02", ram_ihtiyaci_kib: 1500, maliyet_usd: 49, sure_gun: 14, uygun: true };
+  const s1 = {
+    asama: "bilgi_bekliyor", rev: 0, butce_usd: null, sure_limiti_gun: null,
+    sohbet: [k("Fabrika için panel istiyorum"),
+             a("Ekran kaç inç olsun? Parçalar için en fazla kaç dolar harcayabilirsiniz?")],
+    olaylar: [o("gereksinim", "bilgi", "Eksik bilgi: ekran ve bütçe")],
+    tasarimlar: [], rapor: null
+  };
+  const s2 = {
+    asama: "onay_bekliyor", rev: 1, butce_usd: 50, sure_limiti_gun: 30,
+    sohbet: [k("4,3 inç olsun, bütçem 50 dolar"),
+             a("Tasarım hazır: 4,3 inç ekran, 38 USD, 14 gün. Onaylıyor musunuz?")],
+    olaylar: [o("gereksinim", "bilgi", "Gereksinimler kaydedildi, Rev 1"),
+              o("tasarim", "bilgi", "En az 510 KiB RAM gerekli"),
+              o("tedarik", "basari", "Çözüm bulundu: 38 USD")],
+    tasarimlar: [t43], rapor: null
+  };
+  const s3 = {
+    asama: "onay_bekliyor", rev: 2, butce_usd: 50, sure_limiti_gun: 30,
+    sohbet: [k("Ekranı 7 inç yapalım, bütçe aynı kalsın."),
+             a("7 inç tasarım 57 USD tutuyor. 5 inç seçeneği 49 USD. Onaylıyor musunuz?")],
+    olaylar: [o("gereksinim", "bilgi", "Ekran 4,3 → 7 inç, Rev 2"),
+              o("tasarim", "bilgi", "En az 2.400 KiB RAM gerekli"),
+              o("tedarik", "hata", "Çözüm yok: bütçe aşımı, 57 USD"),
+              o("tasarim", "bilgi", "Yeni plan: 5 inç denenecek"),
+              o("tedarik", "basari", "Çözüm bulundu: 49 USD")],
+    tasarimlar: [t7, t5], rapor: null
+  };
+  const s4 = {
+    ...s3, asama: "tamamlandi",
+    sohbet: [...s3.sohbet, k("Onaylıyorum"), a("Tasarım onaylandı. Rapor aşağıda.")],
+    olaylar: [...s3.olaylar, o("gereksinim", "basari", "5 inç tasarım onaylandı")],
+    rapor: "Ekran         5 inç\nBesleme       24 V\nHaberleşme    RS-485\n" +
+           "Parçalar      DSP02, MCU02, PSU02, TCH01, COM01\nMaliyet       49 / 50 USD\nTeslim        14 / 30 gün"
+  };
+  return [s1, s2, s3, s4];
+}
+
+if (ornekModu) {
+  const sahneler = ornekSahneler();
+  let i = 0;
+  const ciz = () => {
+    uyar("");
+    $("ornek").textContent = "Örnek veri " + (i + 1) + "/" + sahneler.length;
+    goster(sahneler[i]);
+  };
+  $("ornek").hidden = $("sonraki").hidden = false;
+  $("sonraki").addEventListener("click", () => { i = (i + 1) % sahneler.length; ciz(); });
+  ciz();
+} else {
+  dongu();
+}
+</script>
+</body>
+</html>
