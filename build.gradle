@@ -1,0 +1,43 @@
+// JaCaMo şablonundan (github.com/jacamo-lang/template) sadeleştirildi.
+defaultTasks 'run'
+
+apply plugin: 'java'
+apply from: '.jcm-deps.gradle'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+repositories {
+    maven { url "https://raw.githubusercontent.com/jacamo-lang/mvn-repo/master" }
+    maven { url "https://repo.gradle.org/gradle/libs-releases" }
+    mavenCentral()
+    maven { url "https://jitpack.io" }
+}
+
+dependencies {
+    implementation('org.jacamo:jacamo:1.3.0')
+}
+
+sourceSets {
+    main {
+        java { srcDirs = ['src/env'] }
+        resources { srcDirs = ['src/resources'] }
+    }
+}
+
+tasks.withType(JavaCompile) {
+    options.encoding = 'UTF-8'
+}
+
+task run(type: JavaExec, dependsOn: 'classes') {
+    group 'JaCaMo'
+    description 'Uygulamayı çalıştırır'
+    doFirst { mkdir 'log' }
+    mainClass = 'jacamo.infra.JaCaMoLauncher'
+    args 'main.jcm'
+    jvmArgs '-Dfile.encoding=UTF-8'
+    classpath sourceSets.main.runtimeClasspath
+}

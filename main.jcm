@@ -1,0 +1,19 @@
+// Dikkat: ajan bloğundaki her satır kendi satırında bitmeli, tek satıra yazılınca JaCaMo okuyamıyor.
+mas hmi_fizibilite {
+
+    agent gereksinim {
+        focus: hmi.pano
+    }
+
+    agent tasarim {
+        focus: hmi.pano
+    }
+
+    agent tedarik {
+        focus: hmi.pano
+    }
+
+    workspace hmi {
+        artifact pano: hmi.GereksinimPanosu()
+    }
+}
