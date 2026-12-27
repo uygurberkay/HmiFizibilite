@@ -51,6 +51,15 @@ class HesapVeKatalogTest {
     }
 
     @Test
+    void kucukEkranSirasi() throws IOException {
+        Katalog k = Katalog.coz(satirlar);
+        assertEquals(5, k.kucukEkran(7));
+        assertEquals(4.3, k.kucukEkran(5));
+        assertEquals(0, k.kucukEkran(4.3));
+        assertEquals(7, k.kucukEkran(10));
+    }
+
+    @Test
     void sinirDegerleri() throws IOException {
         assertEquals("uygun", coz(5, "RS-485", 49, 14).durum());
         assertEquals("butce_asimi", coz(5, "RS-485", 48.99, 14).durum());

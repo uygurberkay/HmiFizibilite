@@ -25,6 +25,12 @@ public class CatalogArtifact extends Artifact {
         kartYukuW.set(ekran.kartYukuW());
     }
 
+    /** Katalogdaki bir küçük ekran boyutu; yoksa 0. */
+    @OPERATION
+    void kucuk_ekran(double inc, OpFeedbackParam<Double> kucukInc) {
+        kucukInc.set(katalog().kucukEkran(inc));
+    }
+
     /** durum: "uygun", "butce_asimi", "sure_asimi" veya "parca_yok". Aşımlarda da en ucuz set döner. */
     @OPERATION
     void parca_sec(double inc, double minRamKib, double minGucW, String haberlesme, double butceUsd,

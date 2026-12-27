@@ -94,6 +94,12 @@ class Katalog {
         return enUcuz(p -> p.tip().equals("ekran") && p.inc() == inc);
     }
 
+    /** Verilen boyuttan küçük en büyük ekran; yoksa 0. */
+    double kucukEkran(double inc) {
+        return parcalar.stream().filter(p -> p.tip().equals("ekran") && p.inc() < inc)
+            .mapToDouble(Parca::inc).max().orElse(0);
+    }
+
     Sonuc sec(double inc, double minRamKib, double minGucW, String haberlesme, double butceUsd, int sureLimitiGun) {
         List<Predicate<Parca>> kosullar = List.of(
             p -> p.tip().equals("ekran") && p.inc() == inc,
