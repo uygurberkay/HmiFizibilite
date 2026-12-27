@@ -3,7 +3,7 @@
 HMI kartının fizibilite aşamasında tasarımcıya destek olan JaCaMo + Gemini uygulaması.
 Gemini kullanıcıyı anlar ve metin yazar; kararları üç BDI ajanı kurallarla verir.
 
-**Durum:** Gereksinim ajanı terminalde konuşuyor, hesap ve katalog artifact'ları hazır. Tasarım ve tedarik ajanlarının planları, Gemini ve arayüz henüz yok; bu yüzden akış "tasarım hazırlanıyor" adımında durur.
+**Durum:** Terminalde ilk akış uçtan uca çalışıyor: gereksinim → tasarım → tedarik → öneri → onay → rapor. Küçük ekran önerme (yeniden planlama), Gemini ve arayüz henüz yok.
 
 ## Çalıştırma
 
@@ -14,7 +14,7 @@ Java 21 gerekir. Gradle ayrıca kurulmaz.
 | macOS / Linux | `./gradlew run` |
 | Windows | `gradlew.bat run` |
 
-Testler: `./gradlew test`
+Testler: `./gradlew test`. `AkisTest` uygulamayı `data/parcalar.csv` ile gerçekten çalıştırır; fiyatlar değişirse beklenen tutarlar da güncellenmelidir.
 
 Üç ajan da `hazır` yazar, ardından asistan sizi karşılar ve cevabınızı terminale yazarsınız. İlk çalıştırma bağımlılıkları indirir.
 
