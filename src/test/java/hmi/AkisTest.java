@@ -15,10 +15,12 @@ import java.net.http.HttpRequest.BodyPublishers;
 import java.net.http.HttpResponse;
 import java.net.http.HttpResponse.BodyHandlers;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 /** Uygulamayı gerçek ajanlar ve data/parcalar.csv ile başlatır, terminalden ve arayüzün HTTP adreslerinden konuşur. */
 class AkisTest {
@@ -27,12 +29,14 @@ class AkisTest {
     private BufferedReader cikti;
     private PrintStream girdi;
     private String adres;
+    private Path tablo;
 
     @BeforeEach
-    void baslat() throws Exception {
+    void baslat(@TempDir Path gecici) throws Exception {
+        tablo = Files.copy(Path.of("data/parcalar.csv"), gecici.resolve("parcalar.csv"));
         new File("log").mkdirs();
         ProcessBuilder uygulama = new ProcessBuilder(Path.of(System.getProperty("java.home"), "bin", "java").toString(),
-            "-Dhmi.port=0", "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-cp", System.getProperty("java.class.path"),
+            "-Dhmi.port=0", "-Dhmi.katalog=" + tablo, "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-cp", System.getProperty("java.class.path"),
             "jacamo.infra.JaCaMoLauncher", "main.jcm").redirectErrorStream(true);
         uygulama.environment().remove("GEMINI_API_KEY"); // test her bilgisayarda internetsiz ve aynı çalışsın
         surec = uygulama.start();
@@ -94,7 +98,7 @@ class AkisTest {
         yaz("20 gün olsun", "Parçalar en erken 21 günde geliyor");
         bekle("Alternatif öneri: 5 inç ekran, 49 USD, 14 gün", 10);
         yaz("bütçem 45 dolar", "Alternatif öneri: 4,3 inç ekran, 38 USD, 14 gün"); // 7 ve 5 inç elenir
-        yaz("bütçem 30 dolar", "Uygun daha küçük ekran da bulunamadı");
+        yaz("bütçem 30 dolar", "Daha küçük ekranlar da uymuyor");
     }
 
     @Test
@@ -128,6 +132,37 @@ class AkisTest {
         d = durumBekle("onay_bekliyor", 3);
         assertTrue(d.get("sohbet").toString().contains("{\"kim\":\"kullanici\",\"metin\":\"bütçem 60 dolar\"}"));
         assertTrue(d.get("rapor").isJsonNull());
+    }
+
+    @Test
+    void tabloDegisince() throws Exception {
+        yaz("Fabrika için 7 inç, bütçem 50 dolar", "Uygun mu?");
+        yaz("evet", "Alternatif öneri: 5 inç ekran, 49 USD");
+        yaz("onaylıyorum", "49 / 50 USD");
+
+        tabloda("DSP03,ekran,7,1024,600,7.6,,,,26,", "DSP03,ekran,7,1024,600,7.6,,,,27,"); // onaylı tasarımda yok
+        bekle("Tablo değişikliği sonucu etkilemedi", 10);
+        assertFalse(durumBekle("tamamlandi", 2).get("rapor").isJsonNull());
+
+        tabloda(",,,,20,14", ",,,,23,14");
+        bekle("Parça tablosu değişti. Bu istek için en ucuz çözüm 52 USD tutuyor ve 50 USD bütçenizi aşıyor", 10);
+        bekle("Asistan: Alternatif öneri: 4,3 inç ekran, 38 USD", 10);
+
+        tabloda(",,,,23,14", ",,,,yirmi,14");
+        bekle("önceki tablo kullanılıyor. CSV satır 3: fiyat_usd sayı değil", 10);
+        yaz("bütçem 60 dolar", "Tasarım hazır: 5 inç ekran, 52 USD"); // bozuk tablo yerine son geçerli tablo
+
+        tabloda(",,,,yirmi,14", ",,,,20,14");
+        bekle("Parça tablosu değişti. Tasarım hazır: 5 inç ekran, 49 USD", 10);
+        yaz("bütçem 20 dolar", "Daha küçük ekranlar da uymuyor");
+        tabloda(",,,,27,21", ",,,,28,21");
+        bekle("Tablo değişikliği sonucu etkilemedi", 10); // çözümsüzlük aynı, kullanıcıya yinelenmez
+    }
+
+    private void tabloda(String eski, String yeni) throws Exception {
+        String icerik = Files.readString(tablo);
+        assertTrue(icerik.contains(eski), eski);
+        Files.writeString(tablo, icerik.replace(eski, yeni));
     }
 
     private HttpResponse<String> iste(String yontem, String yol, String tur, String govde) throws Exception {
