@@ -2,6 +2,16 @@
 
 +rev(0) <- .print("hazır").
 
+/* Parça tablosu izlenir; tasarımın yeniden kontrolüne gereksinim ajanı karar verir */
+
++katalog_surumu(N) : N > 0
+    <- !olay("bilgi", "Parça tablosu değişti");
+       .send(gereksinim, tell, tablo_degisti(N)).
+
++katalog_hatasi(Hata)
+    <- .concat("Parça tablosu okunamadı, önceki tablo kullanılıyor. ", Hata, T);
+       !olay("hata", T).
+
 // Pano beklemesinin nedeni tasarim.asl içindeki tasarla ile aynı.
 +!parca_bul(R, I, MinRam, MinGuc)
     <- .wait(rev(N) & N >= R, 5000);
