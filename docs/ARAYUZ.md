@@ -51,10 +51,12 @@ Onayla düğmesi `POST /mesaj` ile `Onaylıyorum`, Reddet düğmesi `Reddediyoru
 - `kim`: `kullanici` veya `asistan`.
 - `ajan`: `gereksinim`, `tasarim` veya `tedarik`.
 - `tur`: `bilgi`, `hata` veya `basari`.
+- `tasarimlar`: yalnızca son `rev`'in denemeleri. Parça bulunamadıysa işlemci, güç kaynağı, maliyet ve süre `null` olur.
+- `POST /mesaj` için `Content-Type: application/json` zorunlu.
 - `rapor`: düz metin, satırlar `\n` ile ayrılır.
 - `butce_usd`, `sure_limiti_gun` ve `rapor` boş (`null`) olabilir. Listeler boş olabilir.
 
-**Örnek modu:** `UiArtifact` hazır olmadan sayfayı deneyebilmek için. Sayfa `index.html?ornek=1` ile açılırsa sunucuya bağlanmasın. Üstte "Örnek veri" yazısı ve bir "Sonraki sahne" düğmesi göstersin. Sahneler:
+**Örnek modu:** Uygulamayı çalıştırmadan sayfaya bakmak için. Sayfa `index.html?ornek=1` ile açılırsa sunucuya bağlanmasın. Üstte "Örnek veri" yazısı ve bir "Sonraki sahne" düğmesi göstersin. Sahneler:
 
 1. Kullanıcı yalnızca "Fabrika için panel istiyorum" yazmış. Asistan ekranı ve bütçeyi soruyor (`bilgi_bekliyor`).
 2. 4,3 inç tasarım 38 USD, onay bekleniyor.

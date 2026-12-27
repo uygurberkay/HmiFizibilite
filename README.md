@@ -3,7 +3,7 @@
 HMI kartının fizibilite aşamasında tasarımcıya destek olan JaCaMo + Gemini uygulaması.
 Gemini kullanıcıyı anlar ve metin yazar; kararları üç BDI ajanı kurallarla verir.
 
-**Durum:** Terminalde ilk akış uçtan uca çalışıyor: gereksinim → tasarım → tedarik → öneri → onay → rapor. Bütçe veya süre aşılırsa tasarım ajanı bir küçük ekranı kendisi dener. Gemini ve arayüz henüz yok.
+**Durum:** Akış tarayıcıda ve terminalde uçtan uca çalışıyor: gereksinim → tasarım → tedarik → öneri → onay → rapor. Bütçe veya süre aşılırsa tasarım ajanı bir küçük ekranı kendisi dener. Gemini henüz yok.
 
 ## Çalıştırma
 
@@ -16,7 +16,7 @@ Java 21 gerekir. Gradle ayrıca kurulmaz.
 
 Testler: `./gradlew test`. `AkisTest` uygulamayı `data/parcalar.csv` ile gerçekten çalıştırır; fiyatlar değişirse beklenen tutarlar da güncellenmelidir.
 
-Üç ajan da `hazır` yazar, ardından asistan sizi karşılar ve cevabınızı terminale yazarsınız. İlk çalıştırma bağımlılıkları indirir.
+Üç ajan da `hazır` yazınca tarayıcıda <http://localhost:8080> adresini açın. İsterseniz terminale de yazabilirsiniz, ikisi aynı konuşmayı paylaşır. Port doluysa `main.jcm` içindeki `UiArtifact(8080)` sayısını değiştirin. İlk çalıştırma bağımlılıkları indirir.
 
 ## Görevler
 
@@ -39,7 +39,8 @@ Mesajlar:  tasarla(Rev)
            Tasarım ajanı cozum_yok mesajını gereksinim ajanına da iletir, alternatif varsa ardından yollar.
            Neden, parca_sec'in Durum değeridir (metin): "butce_asimi", "sure_asimi", "parca_yok"
 
-Kullanıcı: goster(Metin), dinle, mesaj(Metin) sinyali   (şimdi TerminalArtifact, sonra UiArtifact)
+Kullanıcı: mesaj(Metin) sinyali   (TerminalArtifact ve UiArtifact'ten gelir)
+           goster(Metin), dinle   (TerminalArtifact)
 
 Dil:       anla(Metin, -Niyet, -Alanlar)   Niyet: "bilgi", "onay", "ret", "anlasilmadi"
            anla_kuralli, soru_yaz, gerekce_yaz: Gemini göreviyle gelecek, tarifi görev dosyasında
@@ -53,7 +54,10 @@ Katalog:   ekran_bilgisi(Inc, -Gen, -Yuk, -KartYuku)
            parca_sec(Inc, MinRam, MinGuc, Haberlesme, Butce, Sure, -Durum, -Parcalar, -Maliyet, -SureGun)
            Durum: "uygun", "butce_asimi", "sure_asimi", "parca_yok"   (- ile başlayanlar sonuçtur)
 
-Arayüz:    GET /durum, POST /mesaj   (JSON biçimi docs/ARAYUZ.md içinde)
+Arayüz:    arayuzu_ac, asama_yaz(Asama), kosullar_yaz(Rev, Butce, Sure), sohbet_yaz(Kim, Metin), rapor_yaz(Metin)
+           olay_yaz(Tur, Metin)   Tur: "bilgi", "hata", "basari"
+           tasarim_yaz(Rev, Inc, MinRam, Parcalar, Maliyet, Sure, Durum)
+           GET /durum, POST /mesaj   (JSON biçimi docs/ARAYUZ.md içinde)
 ```
 
 ## Kurallar

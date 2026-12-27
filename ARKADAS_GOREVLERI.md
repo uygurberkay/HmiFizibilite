@@ -121,9 +121,8 @@ Projenin en önemli iki parçasından biri. Şu an kullanıcının cümlesini ku
 | `src/env/hmi/GeminiIstemcisi.java` | Yeni. API çağrısı ve yanıtın çözülmesi. JaCaMo kodu içermez |
 | `src/env/hmi/LlmArtifact.java` | Aşağıdaki operasyonları ekle |
 | `src/test/java/hmi/GeminiIstemcisiTest.java` | Yeni. İnternetsiz testler |
-| `build.gradle` | Yalnızca `dependencies` içine `implementation('com.google.code.gson:gson:2.11.0')` |
 
-Başka dosyaya dokunma. Ajan dosyaları (`.asl`) ve `main.jcm` ekip arkadaşında.
+JSON için Gson hazır, `build.gradle` dosyasını değiştirmen gerekmez. Başka dosyaya dokunma. Ajan dosyaları (`.asl`) ve `main.jcm` ekip arkadaşında.
 
 ### 2C. API çağrısı
 
