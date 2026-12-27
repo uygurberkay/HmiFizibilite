@@ -164,6 +164,21 @@ class AkisTest {
         bekle("Tablo değişikliği sonucu etkilemedi", 10); // çözümsüzlük aynı, kullanıcıya yinelenmez
     }
 
+    /** Moise: her adımın yükümlülüğü, önceki adım bitince doğar. */
+    @Test
+    void yukumlulukSirasi() throws Exception {
+        baslat("main.jcm");
+        bekle("Yükümlülük: gereksinimleri topla", 10);
+        yaz("Fabrika için 5 inç, bütçem 30 dolar", "Uygun mu?");
+        yaz("evet", "Yükümlülük: sınırları belirle");
+        bekle("Yükümlülük: uygun parça setini bul", 10);
+        bekle("Daha küçük ekranlar da uymuyor", 10);
+        assertFalse(durumBekle("bilgi_bekliyor", 1).get("olaylar").toString().contains("onay al")); // çözüm yok, sıra ilerlemez
+        yaz("bütçem 50 dolar", "Yükümlülük: tasarım için onay al");
+        durumBekle("onay_bekliyor", 2);
+        yaz("onaylıyorum", "Yükümlülük tamam: rapor verildi");
+    }
+
     @Test
     void geminiHataVerince() throws Exception {
         sahteGeminiIle("bozuk");

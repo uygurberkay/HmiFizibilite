@@ -94,4 +94,10 @@
        olay_yaz(Tur, Metin).
 
 { include("$jacamo/templates/common-cartago.asl") }
+// Moise yükümlülüğü: gereksinimler toplanınca ilk tasarımı başlatır (src/org/fizibilite.xml)
++!sinirlari_belirle
+    <- !olay("bilgi", "Yükümlülük: sınırları belirle");
+       !tasarla(1).
+
 { include("$jacamo/templates/common-moise.asl") }
+{ include("$jacamo/templates/org-obedient.asl") }

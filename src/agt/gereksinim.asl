@@ -153,7 +153,12 @@ neden_metni(_, _, "Katalogda bu koşullara uyan parça yok.").
        kosullar_yaz(N, B, G);
        .concat("Tasarım istendi: ", I, " inç, ", B, " USD, ", G, " gün, Rev ", N, Olay);
        !olay("bilgi", Olay);
-       .send(tasarim, achieve, tasarla(N)).
+       !tasarim_iste(N).
+
+// İlk tasarımı mesaj değil, Moise yükümlülüğü (sinirlari_belirle) başlatır.
++!tasarim_iste(1).
++!tasarim_iste(N)
+    <- .send(tasarim, achieve, tasarla(N)).
 
 /* Parça tablosu değişti: eldeki tasarım yeni rev ile baştan kontrol edilir */
 
@@ -298,4 +303,22 @@ neden_metni(_, _, "Katalogda bu koşullara uyan parça yok.").
        olay_yaz(Tur, Metin).
 
 { include("$jacamo/templates/common-cartago.asl") }
+/*
+ * Moise yükümlülükleri (src/org/fizibilite.xml): ilk tasarımın adımları. Hedefin planı bitince yükümlülük
+ * yerine gelmiş sayılır. Sonraki rev'ler ve yeniden planlama mesajlarla yürür.
+ */
+
++!gereksinim_topla
+    <- !olay("bilgi", "Yükümlülük: gereksinimleri topla");
+       .wait(rev(N) & N > 0).
+
++!onay_al
+    <- !olay("bilgi", "Yükümlülük: tasarım için onay al");
+       .wait(asama(tamamlandi)).
+
++!rapor_ver
+    <- .wait(asama(tamamlandi));
+       !olay("basari", "Yükümlülük tamam: rapor verildi").
+
 { include("$jacamo/templates/common-moise.asl") }
+{ include("$jacamo/templates/org-obedient.asl") }

@@ -29,6 +29,7 @@
 +!bildir(R, "uygun", P, M, S)
     <- .concat("Çözüm bulundu: ", M, " USD, ", S, " gün", T);
        !olay("basari", T);
+       +uygun_set_bulundu;
        .send(tasarim, tell, cozum(R, P, M, S)).
 +!bildir(R, "sure_asimi", _, _, S)
     <- .concat("Çözüm yok: süre aşımı, ", S, " gün", T);
@@ -48,4 +49,10 @@
        olay_yaz(Tur, Metin).
 
 { include("$jacamo/templates/common-cartago.asl") }
+// Moise yükümlülüğü: ilk uygun parça seti bulununca yerine gelir (src/org/fizibilite.xml)
++!parca_sec
+    <- !olay("bilgi", "Yükümlülük: uygun parça setini bul");
+       .wait(uygun_set_bulundu).
+
 { include("$jacamo/templates/common-moise.asl") }
+{ include("$jacamo/templates/org-obedient.asl") }
