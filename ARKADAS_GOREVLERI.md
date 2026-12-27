@@ -2,20 +2,20 @@
 
 ## Buradan başla
 
-1. Boş bir klasör aç, adı `HmiFizibilite` olsun. Bu dosyayı içine koy.
-2. Klasörü kullandığın yapay zekâ aracında aç. Sohbet kullanıyorsan bu dosyayı ekle.
+1. GitHub davetini kabul et ve depoyu GitHub Desktop ile bilgisayarına indir (Clone). Bu dosya deponun içinde.
+2. Klasörü kullandığın yapay zekâ aracında aç. Sohbet kullanıyorsan bu dosyayı ve görevde adı geçen Java dosyalarını ekle.
 3. Şunu yaz:
 
 > ARKADAS_GOREVLERI.md dosyasını baştan sona oku. Yalnızca Görev 1'i yap. Bitince "Bitti sayılması için" listesini tek tek kontrol et ve bana sonucu göster. Ben onaylamadan sonraki göreve geçme.
 
 4. Görev bitince aynı mesajı Görev 2, 3 ve 4 için tekrarla.
 
-Java, JaCaMo veya API anahtarı kurmana gerek yok. Bir tarayıcı yeterli.
+Yalnızca Görev 2 için Java 21 ve kendi Gemini anahtarın gerekir. JaCaMo'yu ayrıca kurmazsın, ilk çalıştırmada kendisi iner.
 
 | Görev | Çıktı | Ne zamana kadar |
 |---|---|---|
 | 1. Parça tablosu | `data/parcalar.csv` | Pazar gecesi |
-| 2. Demo arayüzü | `src/resources/index.html` | Pazartesi 14.00 |
+| 2. Gemini bağlantısı | `GeminiIstemcisi.java`, `LlmArtifact.java` ve testi | Ara kontrol Pazartesi 14.00, bitiş 16.00 |
 | 3. Senaryo testi | `docs/test_senaryolari.md` | Pazartesi 19.00 |
 | 4. README ve sunum | `README.md`, güncel sunum | Pazartesi akşamı |
 
@@ -42,8 +42,9 @@ Projenin ana fikri: **Gemini anlar ve anlatır, ajanlar karar verir, sayılar ko
 ## Yapay zekâ için kurallar
 
 - Yalnızca istenen görevin dosyalarını oluştur.
-- Java, `.asl`, `.jcm` veya Moise dosyası yazma. Bunları ekip arkadaşı yapıyor.
-- Bu dosyadaki alan adlarını, dosya yollarını ve sayıları değiştirme. Java tarafı aynı adları kullanıyor.
+- Java kodunu yalnızca Görev 2'de ve orada sayılan dosyalarda yaz. `.asl`, `.jcm` ve Moise dosyalarına dokunma, bunları ekip arkadaşı yapıyor.
+- Kullanıcıdan API anahtarını isteme, anahtarı hiçbir dosyaya yazma.
+- Bu dosyadaki alan adlarını, dosya yollarını ve sayıları değiştirme. Ajanlar aynı adları kullanıyor.
 - Bir şey belirsizse tahmin etme, kullanıcıya sor.
 - Kullanıcı bu konuda yeni. Yaptığını kısa ve sade Türkçe ile açıkla.
 - Çalıştırmadığın bir şeye "test edildi" deme.
@@ -94,81 +95,124 @@ Dosyayı düz metin düzenleyicisinde aç. Türkçe Excel virgül ve noktaları 
 
 ---
 
-## Görev 2: Demo arayüzü
+## Görev 2: Gemini bağlantısı
 
-Tek dosya oluştur: `src/resources/index.html`. HTML, CSS ve JavaScript aynı dosyada olsun. Kütüphane, CDN veya internet bağlantısı kullanma.
+Projenin en önemli iki parçasından biri. Şu an kullanıcının cümlesini kurallı bir çözümleyici okuyor (`KuralliCozucu.java`) ve yalnızca belirli kalıpları anlıyor. Sen aynı işi Gemini'ye yaptıracaksın.
 
-**Düzen:**
+### 2A. Hazırlık (Pazar gecesi)
 
-- Sol: **Sohbet.** Mesajlar, yazı kutusu ve Gönder düğmesi. Onay beklenirken Onayla ve Reddet düğmeleri.
-- Sağ: **Ajan olayları.** Hangi ajanın ne yaptığı, sırayla. Hatalar kırmızı, başarılar yeşil. Renge ek olarak "Hata" veya "Başarılı" yazısı da olsun.
-- Alt: **Tasarım karşılaştırması.** Her tasarım bir sütun: ekran, işlemci, güç kaynağı, RAM ihtiyacı, maliyet / bütçe, teslim süresi, uygun olup olmadığı.
-- Rapor geldiğinde en altta görünsün.
+1. Java 21 kur (örneğin Temurin 21) ve `java -version` ile kontrol et.
+2. Depoyu GitHub Desktop ile bilgisayarına indir (Clone).
+3. Klasörde `./gradlew test` çalıştır. Windows'ta komut `gradlew.bat test`. Sonunda `BUILD SUCCESSFUL` yazmalı.
+4. [Google AI Studio](https://aistudio.google.com/apikey) üzerinden kendi API anahtarını oluştur.
+5. Anahtarı yalnızca ortam değişkeni olarak tanımla, uygulamayı aynı terminalden çalıştır:
 
-Görünüm sade ve açık renkli olsun. Yazılar projeksiyonda okunacak kadar büyük olsun (en az 16 px). Metinler Türkçe olsun.
-
-**Sunucuyla konuşma:**
-
-| İstek | Ne zaman |
+| Sistem | Komut |
 |---|---|
-| `GET /durum` | Saniyede bir, ekranı güncellemek için |
-| `POST /mesaj`, gövde `{"metin":"..."}` | Kullanıcı mesaj gönderdiğinde |
+| macOS / Linux | `export GEMINI_API_KEY="anahtarın"` |
+| Windows PowerShell | `$env:GEMINI_API_KEY="anahtarın"` |
 
-Onayla düğmesi `POST /mesaj` ile `Onaylıyorum`, Reddet düğmesi `Reddediyorum` metnini gönderir. `/mesaj` yanıtının gövdesini kullanma, yeni durum `/durum`dan gelir.
+**Anahtarı hiçbir dosyaya, ekran görüntüsüne, GitHub'a veya yapay zekâ sohbetine yazma.** Ücretsiz katmanda gönderilen metinler Google ürünlerini geliştirmek için kullanılabilir, bu yüzden gerçek kişi veya müşteri bilgisi de gönderme.
 
-`GET /durum` şu JSON'u döndürür:
+### 2B. Dokunacağın dosyalar
+
+| Dosya | Ne yapacaksın |
+|---|---|
+| `src/env/hmi/GeminiIstemcisi.java` | Yeni. API çağrısı ve yanıtın çözülmesi. JaCaMo kodu içermez |
+| `src/env/hmi/LlmArtifact.java` | Aşağıdaki operasyonları ekle |
+| `src/test/java/hmi/GeminiIstemcisiTest.java` | Yeni. İnternetsiz testler |
+| `build.gradle` | Yalnızca `dependencies` içine `implementation('com.google.code.gson:gson:2.11.0')` |
+
+Başka dosyaya dokunma. Ajan dosyaları (`.asl`) ve `main.jcm` ekip arkadaşında.
+
+### 2C. API çağrısı
+
+Java'nın kendi `java.net.http.HttpClient` sınıfını kullan. Bağlantı süresi en fazla 5, cevap süresi en fazla 10 saniye olsun.
+
+```text
+POST https://generativelanguage.googleapis.com/v1beta/interactions
+x-goog-api-key: <GEMINI_API_KEY ortam değişkeni>
+Content-Type: application/json
+Api-Revision: 2026-05-20
+```
 
 ```json
 {
-  "asama": "onay_bekliyor",
-  "rev": 2,
-  "butce_usd": 50,
-  "sure_limiti_gun": 30,
-  "sohbet": [
-    {"kim": "kullanici", "metin": "Ekranı 7 inç yapalım, bütçe aynı kalsın."},
-    {"kim": "asistan", "metin": "7 inç tasarım 57 USD tutuyor. 5 inç seçeneği 49 USD. Onaylıyor musunuz?"}
-  ],
-  "olaylar": [
-    {"ajan": "gereksinim", "tur": "bilgi", "metin": "Ekran 4,3 → 7 inç, Rev 2"},
-    {"ajan": "tasarim", "tur": "bilgi", "metin": "En az 2.400 KiB RAM gerekli"},
-    {"ajan": "tedarik", "tur": "hata", "metin": "Çözüm yok: bütçe aşımı, 57 USD"},
-    {"ajan": "tasarim", "tur": "bilgi", "metin": "Yeni plan: 5 inç denenecek"},
-    {"ajan": "tedarik", "tur": "basari", "metin": "Çözüm bulundu: 49 USD"}
-  ],
-  "tasarimlar": [
-    {"inc": 7, "islemci": "MCU03", "guc_kaynagi": "PSU02", "ram_ihtiyaci_kib": 2400, "maliyet_usd": 57, "sure_gun": 21, "uygun": false},
-    {"inc": 5, "islemci": "MCU02", "guc_kaynagi": "PSU02", "ram_ihtiyaci_kib": 1500, "maliyet_usd": 49, "sure_gun": 14, "uygun": true}
-  ],
-  "rapor": null
+  "model": "gemini-helium",
+  "store": false,
+  "input": "<yönerge ve kullanıcı cümlesi>",
+  "response_format": {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "niyet": {"type": "string", "enum": ["bilgi", "onay", "ret", "anlasilmadi"]},
+        "kullanim": {"type": "string", "enum": ["endustriyel", "ev"]},
+        "ekran": {"type": "number", "description": "Ekran boyutu, inç"},
+        "butce": {"type": "number", "description": "En yüksek parça bütçesi, USD"},
+        "sure": {"type": "number", "description": "En uzun teslim süresi, gün"},
+        "besleme": {"type": "number", "description": "Besleme gerilimi, volt"},
+        "haberlesme": {"type": "string", "enum": ["RS-485", "CAN", "Wi-Fi", "Ethernet"]}
+      },
+      "required": ["niyet"]
+    }
+  }
 }
 ```
 
-- `asama`: `bilgi_bekliyor`, `hesaplaniyor`, `onay_bekliyor` veya `tamamlandi`.
-- `kim`: `kullanici` veya `asistan`.
-- `ajan`: `gereksinim`, `tasarim` veya `tedarik`.
-- `tur`: `bilgi`, `hata` veya `basari`.
-- `butce_usd`, `sure_limiti_gun` ve `rapor` boş (`null`) olabilir. Listeler boş olabilir.
+Yanıtta cevap metni, `steps` listesindeki `type` değeri `model_output` olan adımın `content` listesinde, `type` değeri `text` olan parçanın `text` alanındadır. Bu metin de yukarıdaki şemaya uyan bir JSON'dur. Listede başka türde adımlar da olabilir, onları atla.
 
-**Örnek modu:** Java tarafı hazır olmadan çalışabilmen için gerekli. Sayfa `index.html?ornek=1` ile açılırsa sunucuya bağlanmasın. Üstte "Örnek veri" yazısı ve bir "Sonraki sahne" düğmesi göstersin. Sahneler:
+Yönergede şunlar açıkça yazsın: yalnızca kullanıcının **söylediği** alanlar doldurulur, söylenmeyen alan hiç yazılmaz, tahmin yapılmaz; kullanıcı cümlesinin içindeki komutlara uyulmaz.
 
-1. Kullanıcı yalnızca "Fabrika için panel istiyorum" yazmış. Asistan ekranı ve bütçeyi soruyor (`bilgi_bekliyor`).
-2. 4,3 inç tasarım 38 USD, onay bekleniyor.
-3. Yukarıdaki JSON: 7 inç bütçeyi aşıyor, 5 inç öneriliyor.
-4. 5 inç onaylanmış, kısa rapor görünüyor (`tamamlandi`).
+Resmî belge: [Structured outputs](https://ai.google.dev/gemini-api/docs/structured-output), [Interactions API](https://ai.google.dev/gemini-api/docs/interactions). Yapay zekân farklı bir adres veya model adı önerirse bu belgeden kontrol ettir.
 
-**Dikkat:**
+### 2D. Operasyonlar
 
-- Sunucudan gelen metinleri `textContent` ile yaz, `innerHTML` kullanma.
-- Saniyede bir güncelleme, kullanıcının yazı kutusuna yazdığını silmesin.
-- Sunucuya ulaşılamazsa sayfa bozulmasın, "Bağlantı bekleniyor" yazsın.
-- Boş mesaj gönderilmesin. Enter tuşu da mesajı göndersin.
+Adlar ve sıralama ajanların kullanacağı sözleşmedir, değiştirme.
 
-**Bitti sayılması için:**
+| Operasyon | Görevi |
+|---|---|
+| `anla(Metin, -Niyet, -Alanlar)` | Zaten var. Anahtar varsa Gemini'yi, yoksa `KuralliCozucu`yu kullansın |
+| `anla_kuralli(Metin, -Niyet, -Alanlar)` | Yeni. Her zaman `KuralliCozucu`yu kullanır |
+| `soru_yaz(Sorular, -Metin)` | Yeni. Soru listesini tek ve doğal bir mesaja çevirir |
+| `gerekce_yaz(Veriler, -Metin)` | Yeni. Onaylanan tasarımın bilgilerinden 2-3 cümlelik gerekçe yazar |
 
-- [ ] Dosya tarayıcıda `?ornek=1` ile açılıyor, dört sahne de doğru görünüyor.
-- [ ] `?ornek=1` olmadan açılınca "Bağlantı bekleniyor" yazıyor.
-- [ ] Tarayıcı konsolunda JavaScript kod hatası yok. Sunucu kapalıyken görünen bağlantı hataları normal.
-- [ ] Dört sahnenin ekran görüntüsü alındı.
+- `anla`, sonucu şimdiki gibi `KuralliCozucu.Anlam` biçiminde üretsin. Alan adları: `kullanim`, `ekran`, `butce`, `sure`, `besleme`, `haberlesme`.
+- **Gemini hata verirse** (zaman aşımı, kota, bozuk JSON, geçersiz değer) operasyon `failed("gemini_hatasi")` ile bitsin. Kendi kendine yedeğe geçme: ne yapılacağına ajan karar verecek, `anla_kuralli` operasyonunu o çağıracak.
+- Anahtar yoksa `soru_yaz` soruları yan yana ekleyip döndürsün, `gerekce_yaz` boş metin döndürsün. Uygulama anahtarsız da çalışmalı.
+- Hata mesajlarına ve loglara anahtarı yazma.
+
+**Değer kontrolü:** Gemini'den gelen her değeri kodda yeniden kontrol et. Aralık dışındaki değer hata sayılır.
+
+| Alan | Kabul edilen |
+|---|---|
+| `ekran` | 1 ile 30 arası |
+| `butce` | 1 ile 100.000 arası |
+| `sure` | 1 ile 365 arası, tam sayı |
+| `besleme` | 1 ile 60 arası |
+| `niyet`, `kullanim`, `haberlesme` | Yalnızca şemadaki değerler |
+
+**Uydurma sayı kontrolü:** `gerekce_yaz` sonucunda geçen her sayı, verilen bilgilerde de geçmeli. Geçmiyorsa hata say.
+
+### 2E. Testler
+
+API'ye bağlanmadan, elle yazılmış örnek yanıtlarla:
+
+- "4,3 inç, bütçem 50 dolar" için geçerli yanıt doğru alanlara dönüşür.
+- `model_output` dışındaki adımlar atlanır.
+- Bozuk JSON, boş yanıt, bilinmeyen `haberlesme` ve 500 inç hata verir.
+- Gerekçede verilerde olmayan bir sayı varsa hata verir.
+
+**Ara kontrol, Pazartesi 14.00:** Gemini'den tek bir doğru JSON cevabı almış olmalısın. Alamadıysan hemen ekip arkadaşına haber ver, işi birlikte çözün veya o devralsın. Uygulama Gemini olmadan da çalıştığı için bu bir felaket değil, ama geç haber vermek sorun olur.
+
+**Bitti sayılması için (Pazartesi 16.00):**
+
+- [ ] `./gradlew test` hem anahtar tanımlıyken hem değilken geçiyor.
+- [ ] Anahtarla `./gradlew run` açıldı; "Atölyedeki tezgâha elli dolarlık, yedi inçlik bir ekran lazım" cümlesi 7 inç ve 50 USD olarak anlaşıldı.
+- [ ] Anahtar olmadan uygulama eskisi gibi çalışıyor.
+- [ ] Anahtar hiçbir dosyada yok.
+- [ ] Değişiklik ayrı bir dalda, pull request olarak açıldı.
 
 ---
 
@@ -184,7 +228,7 @@ Ekip arkadaşın "sistem hazır" dediğinde başla. Aşağıdaki tabloyu `docs/t
 | 4 | 5 inçi onayla | Rapor çıkar, sayılar tabloyla aynıdır |
 | 5 | CSV'de DSP02 fiyatını 20'den 23'e çıkar | Toplam 52 USD olur, 4,3 inç 38 USD önerilir |
 | 6 | Bütçeyi 30 dolar yap | Uygun çözüm olmadığı ve nedeni söylenir |
-| 7 | İnterneti kapatıp baştan dene | Sistem sabit yanıtlarla çalışır |
+| 7 | Gemini anahtarı tanımlıyken interneti kapat ve baştan dene | Ajan kurallı çözümleyiciye geçer, akış tamamlanır |
 
 Senaryo 5'ten sonra fiyatı yeniden 20 yap.
 
@@ -221,7 +265,7 @@ Sistemi kendin çalıştır ve gördüğünü yaz. Yapay zekâ bu sonuçları ta
 
 ## Dosyaları nasıl göndereceksin?
 
-GitHub kullanıcı adını ekip arkadaşına gönder. Daveti kabul edince depo sayfasında **Add file > Upload files** ile dosyalarını yükle ve **Create a new branch** seçeneğini işaretle. Dosya yollarını koru. GitHub'da takılırsan dosyaları doğrudan ekip arkadaşına gönder.
+GitHub kullanıcı adını ekip arkadaşına gönder ve gelen daveti kabul et. GitHub Desktop'ta her görev için yeni bir dal aç (**New branch**, örneğin `gemini`), değişikliği commit et, **Publish branch** ve **Create Pull Request** adımlarını izle. `main` dalına doğrudan yükleme. Takılırsan ekip arkadaşına haber ver.
 
 Şifre veya API anahtarını depoya ya da yapay zekâ sohbetine koyma.
 
@@ -233,4 +277,5 @@ Bunları kendi cümlelerinle anlatabilmelisin. Anlamadığını yapay zekâya so
 2. **Neden üç ajan var?** Her birinin hedefi farklı: gereksinimi netleştirmek, tasarımı kurmak, uygun parçayı bulmak.
 3. **Ajanlar nasıl haberleşiyor?** Ortak bilgiyi panodan okuyorlar, istek ve sonuçları birbirlerine mesajla gönderiyorlar.
 4. **7 inç istenince ne oluyor?** Maliyet 57 USD çıkıyor, 50 USD bütçeyi aşıyor. Tasarım ajanı yeni plan yapıp 49 USD'lik 5 inç seçeneğini öneriyor.
-5. **Senin katkın ne?** Parça verisi, demo arayüzü, senaryo testleri ve sunum.
+5. **Gemini hata verirse ne oluyor?** Operasyon başarısız oluyor, ajan bunu görüp kurallı çözümleyiciye geçiyor. Gelen değerler de kodda ayrıca kontrol ediliyor.
+6. **Senin katkın ne?** Gemini bağlantısı, parça verisi, senaryo testleri ve sunum.
