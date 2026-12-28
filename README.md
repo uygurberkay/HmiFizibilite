@@ -72,7 +72,7 @@ Demodan sonra DSP02 fiyatını yeniden 20 yapın. Gerçek çalıştırmaların s
 | `src/resources/index.html` | Web arayüzü |
 | `src/test/` | Otomatik testler |
 | `data/parcalar.csv` | 12 parçalık örnek tablo |
-| `docs/` | [Ajan ve artifact sözleşmesi](docs/SOZLESME.md), [arayüz tarifi](docs/ARAYUZ.md), [senaryo testleri](docs/test_senaryolari.md) |
+| `docs/` | [Ajan ve artifact sözleşmesi](docs/SOZLESME.md), [web arayüzü](docs/ARAYUZ.md), [senaryo testleri](docs/test_senaryolari.md) |
 
 ## Sınırlar
 

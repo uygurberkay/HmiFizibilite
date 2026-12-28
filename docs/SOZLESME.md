@@ -1,6 +1,6 @@
-# Ortak sözleşme
+# Ajan ve artifact sözleşmesi
 
-Bu adlar iki tarafın haberi olmadan değişmez.
+Ajanların ve artifact'ların birlikte kullandığı mesaj, işlem ve değer adları.
 
 ```text
 Pano:      ekran(Inc), butce(Usd), sure(Gun), besleme(V), haberlesme(Tip), rev(N)
