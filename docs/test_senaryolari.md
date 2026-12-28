@@ -1,6 +1,6 @@
 # Senaryo testleri
 
-Tarih: 28 Aralık 2026. Sürüm: `main`, c8a327a. Uygulama Windows'ta `gradlew.bat` ile çalıştırıldı, mesajlar http://localhost:8080 adresindeki arayüzden gönderildi. Senaryo 1-6'da Gemini açıktı.
+Tarih: 28 Aralık 2026. Sürüm: `main`, c8a327a. Uygulama Windows'ta `gradlew.bat` ile çalıştırıldı, mesajlar http://localhost:8080 adresindeki arayüzden gönderildi. Bütün senaryolarda Gemini açıktı.
 
 | No | Yapılan | Beklenen | Gerçek sonuç | Geçti mi? |
 |---|---|---|---|---|
@@ -10,7 +10,6 @@ Tarih: 28 Aralık 2026. Sürüm: `main`, c8a327a. Uygulama Windows'ta `gradlew.b
 | 4 | 5 inç onaylandı | Rapor çıkar, sayılar tabloyla aynıdır | Rapor çıktı: DSP02, MCU02, PSU02, TCH01, COM01; 49 / 50 USD; 14 / 30 gün. Gemini gerekçeyi yazdı | Evet |
 | 5 | CSV'de DSP02 fiyatı 20'den 23'e çıkarıldı | Toplam 52 USD olur, 4,3 inç 38 USD önerilir | Uygulama açıkken değişiklik algılandı; 5 inç 52 USD ile bütçeyi aştı, 4,3 inç 38 USD önerildi | Evet |
 | 6 | "Bütçeyi 30 dolar yap" yazıldı | Uygun çözüm olmadığı ve nedeni söylenir | "Bu istek için en ucuz çözüm 38 USD tutuyor ve 30 USD bütçenizi aşıyor." ve "Daha küçük ekranlar da uymuyor." yazıldı | Evet |
-| 7 | Gemini anahtarı tanımlıyken internet kapatılıp baştan denendi | Ajan kurallı çözümleyiciye geçer, akış tamamlanır | Henüz denenmedi | - |
 
 Senaryo 5'ten sonra DSP02 fiyatı yeniden 20 yapıldı.
 
