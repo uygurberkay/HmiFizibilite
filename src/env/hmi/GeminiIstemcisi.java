@@ -11,6 +11,7 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.net.http.HttpTimeoutException;
 import java.time.Duration;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -23,7 +24,7 @@ import java.util.regex.Pattern;
 public class GeminiIstemcisi implements DilModeli {
 
     private static final String API_URL = "https://generativelanguage.googleapis.com/v1beta/interactions";
-    private static final String MODEL = "gemini-helium";
+    private static final String MODEL = "gemini-3.5-flash-lite"; // ücretsiz kotası gemini-helium'dan geniş, cevabı hızlı
     private static final String API_REVISION = "2026-05-20";
     private static final Set<String> GECERLI_NIYET = Set.of("bilgi", "onay", "ret", "anlasilmadi");
     private static final Set<String> GECERLI_KULLANIM = Set.of("endustriyel", "ev");
@@ -87,7 +88,7 @@ public class GeminiIstemcisi implements DilModeli {
         }
         HttpRequest req = HttpRequest.newBuilder()
                 .uri(URI.create(API_URL))
-                .timeout(Duration.ofSeconds(10))
+                .timeout(Duration.ofSeconds(8))
                 .header("x-goog-api-key", apiKey)
                 .header("Content-Type", "application/json")
                 .header("Api-Revision", API_REVISION)
@@ -96,7 +97,7 @@ public class GeminiIstemcisi implements DilModeli {
 
         HttpResponse<String> resp;
         try {
-            resp = httpClient.send(req, HttpResponse.BodyHandlers.ofString());
+            resp = gonder(req);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             throw new IOException("İstek kesildi");
@@ -106,6 +107,17 @@ public class GeminiIstemcisi implements DilModeli {
             throw new IOException("HTTP " + resp.statusCode());
         }
         return yanitMetniniCikar(resp.body());
+    }
+
+    /** Yoğunlukta bazı istekler takılır veya 5xx döner; bir kez daha denenir. */
+    private HttpResponse<String> gonder(HttpRequest req) throws IOException, InterruptedException {
+        try {
+            HttpResponse<String> resp = httpClient.send(req, HttpResponse.BodyHandlers.ofString());
+            if (resp.statusCode() < 500) return resp;
+        } catch (HttpTimeoutException e) {
+            // aşağıda yeniden denenir
+        }
+        return httpClient.send(req, HttpResponse.BodyHandlers.ofString());
     }
 
     static String yanitMetniniCikar(String rawJson) throws IOException {

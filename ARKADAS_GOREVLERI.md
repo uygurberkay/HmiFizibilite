@@ -137,7 +137,7 @@ Api-Revision: 2026-05-20
 
 ```json
 {
-  "model": "gemini-helium",
+  "model": "gemini-3.5-flash-lite",
   "store": false,
   "input": "<yönerge ve kullanıcı cümlesi>",
   "response_format": {
