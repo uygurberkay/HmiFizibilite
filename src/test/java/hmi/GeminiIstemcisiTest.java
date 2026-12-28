@@ -46,6 +46,9 @@ class GeminiIstemcisiTest {
         assertThrows(IOException.class, () -> GeminiIstemcisi.uydurmaSayiKontrolEt(
                 "Ekran: 5 inç, Maliyet: 49 USD",
                 "5 inç ekran 99 USD tutuyor."));
+        assertThrows(IOException.class, () -> GeminiIstemcisi.uydurmaSayiKontrolEt(
+                "Ekran: 5 inç, Maliyet: 49 USD", "Maliyet 9 USD.")); // 49'un içindeki 9 sayılmaz
+        assertDoesNotThrow(() -> GeminiIstemcisi.uydurmaSayiKontrolEt("Ekran: 4,3 inç", "4.3 inç ekran seçildi."));
     }
 }  
 

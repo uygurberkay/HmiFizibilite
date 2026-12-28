@@ -12,6 +12,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -209,18 +210,19 @@ public class GeminiIstemcisi implements DilModeli {
         if (uretilenMetin == null || uretilenMetin.isBlank()) {
             throw new IOException("Boş gerekçe");
         }
-        String normKaynak = normalizeSayilar(kaynakVeriler);
-        Matcher m = SAYI_DESENI.matcher(uretilenMetin);
-        while (m.find()) {
-            String sayi = m.group().replace(',', '.');
-            if (!normKaynak.contains(sayi)) {
-                throw new IOException("Gerekçede verilerde olmayan sayı: " + m.group());
-            }
+        // Sayılar bütün olarak karşılaştırılır: verilerde 49 olması 9'u geçerli yapmaz
+        Set<Double> uydurma = sayilar(uretilenMetin);
+        uydurma.removeAll(sayilar(kaynakVeriler));
+        if (!uydurma.isEmpty()) {
+            throw new IOException("Gerekçede verilerde olmayan sayı: " + uydurma);
         }
     }
 
-    private static String normalizeSayilar(String s) {
-        return s == null ? "" : s.replace(',', '.');
+    private static Set<Double> sayilar(String s) {
+        Set<Double> sonuc = new HashSet<>();
+        Matcher m = SAYI_DESENI.matcher(s);
+        while (m.find()) sonuc.add(Double.valueOf(m.group().replace(',', '.')));
+        return sonuc;
     }
 
     private static String getString(JsonObject obj, String key) {
