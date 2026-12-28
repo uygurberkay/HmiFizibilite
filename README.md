@@ -55,7 +55,7 @@ Anahtarı depoya koymayın. Kullanılan model: `gemini-3.5-flash-lite`.
 |---|---|---|
 | 1 | "Fabrika için panel istiyorum" yazın | Ekran boyutu ve bütçe sorulur |
 | 2 | "4,3 inç, bütçem 50 dolar" yazın, önerilen koşulları onaylayın | 38 USD, 14 gün |
-| 3 | "Ekranı 7 inç yapalım" yazın, istenirse koşulları onaylayın | 57 USD bütçeyi aşar, 5 inç 49 USD önerilir |
+| 3 | "Ekranı 7 inç yapalım" yazın | 57 USD bütçeyi aşar, 5 inç 49 USD önerilir |
 | 4 | 5 inçi onaylayın | Rapor çıkar |
 | 5 | Uygulama açıkken `data/parcalar.csv` içinde DSP02 fiyatını 20'den 23'e çıkarın | 5 inç 52 USD olur, 4,3 inç 38 USD önerilir |
 
