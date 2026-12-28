@@ -258,7 +258,7 @@ Sistemi kendin çalıştır ve gördüğünü yaz. Yapay zekâ bu sonuçları ta
 **Bitti sayılması için:**
 
 - [ ] Sunumdaki sayılar gerçek çıktıyla aynı.
-- [ ] README'deki komutlar denendi.
+- [x] README'deki komutlar denendi.
 - [ ] Kayıt baştan sona izlendi.
 
 ---

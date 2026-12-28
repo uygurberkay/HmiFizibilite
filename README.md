@@ -1,75 +1,87 @@
 # HMI Fizibilite Asistanı
 
-HMI kartının fizibilite aşamasında tasarımcıya destek olan JaCaMo + Gemini uygulaması.
-Gemini kullanıcıyı anlar ve metin yazar; kararları üç BDI ajanı kurallarla verir.
+Endüstriyel kontrol paneli (HMI) kartının fizibilite aşamasında tasarımcıya yardım eden çok etmenli bir uygulama. Kullanıcı ne istediğini Türkçe yazar. Üç ajan bellek ve güç ihtiyacını hesaplar, bütçeye ve teslim süresine uyan parçaları bulur ve onaylanan tasarımın raporunu hazırlar.
 
-**Durum:** Akış tarayıcıda ve terminalde uçtan uca çalışıyor: gereksinim → tasarım → tedarik → öneri → onay → rapor. Bütçe veya süre aşılırsa tasarım ajanı bir küçük ekranı kendisi dener. Uygulama açıkken `data/parcalar.csv` değişirse tasarım kendiliğinden yeniden kontrol edilir. İlk tasarımın adımlarını Moise organizasyonu sıraya koyar. Gemini (`gemini-3.5-flash-lite`) `GEMINI_API_KEY` tanımlıysa kullanılır; anahtar yoksa veya Gemini hata verirse kurallı çözümleyici devreye girer.
+JaCaMo (Jason, CArtAgO, Moise) ve Gemini ile yazıldı. Temel ilkesi: **Gemini anlar ve anlatır, ajanlar karar verir, sayılar koddan ve parça tablosundan gelir.**
+
+![7 inç bütçeyi aşınca 5 inç öneriliyor](docs/ekranlar/senaryo3.jpg)
+
+## Nasıl çalışır?
+
+| Ajan | Görevi |
+|---|---|
+| Gereksinim | Kullanıcıyla konuşur, eksik bilgiyi sorar, onay alır, raporu verir |
+| Tasarım | Ekrana göre en az RAM ve güç değerini belirler; çözüm çıkmazsa bir küçük ekranı dener |
+| Tedarik | Koşullara uyan en ucuz parça setini seçer; bütçe ve süreyi gevşetmez |
+
+- **Ortam (CArtAgO):** Ajanlar onaylanan gereksinimleri ortak panodan okur. Hesap, parça tablosu, dil modeli, terminal ve web arayüzü de birer artifact'tır.
+- **Mesajlar (Jason):** Ajanlar istek ve sonuçları birbirine mesajla gönderir.
+- **Organizasyon (Moise):** Üç rol vardır. İlk tasarımın adımlarını yükümlülükler sıraya koyar, sonraki değişiklikler mesajlarla yürür.
+
+**Gemini'nin rolü:** Kullanıcının cümlesini alanlara ayırır, soruları doğal bir dille yazar ve raporun gerekçesini anlatır. Parça veya boyut seçmez. Verdiği değerler kodda kontrol edilir, verilerde olmayan bir sayı içeren gerekçe reddedilir. Anahtar yoksa veya Gemini hata verirse ajan kurallı çözümleyiciye geçer ve akış devam eder.
+
+**Hesaplar:** RAM = genişlik × yükseklik × 2 bayt × 2 görüntü tamponu. Güç = kart yükü + %25 pay.
 
 ## Çalıştırma
 
-Java 21 gerekir. Gradle ayrıca kurulmaz.
+Java 21 gerekir. Gradle'ı ayrıca kurmak gerekmez. İlk çalıştırma bağımlılıkları indirdiği için internet ister.
 
-| Sistem | Komut |
-|---|---|
-| macOS / Linux | `./gradlew run` |
-| Windows | `gradlew.bat run` |
+| Sistem | Çalıştır | Test et |
+|---|---|---|
+| macOS / Linux | `./gradlew run` | `./gradlew test` |
+| Windows | `.\gradlew.bat run` | `.\gradlew.bat test` |
 
-Testler: `./gradlew test`. `AkisTest` uygulamayı `data/parcalar.csv` ile gerçekten çalıştırır; fiyatlar değişirse beklenen tutarlar da güncellenmelidir.
+Üç ajan da terminalde `hazır` yazınca tarayıcıda <http://localhost:8080> adresini açın. Port doluysa `main.jcm` içindeki `UiArtifact(8080)` sayısını değiştirin.
 
-Üç ajan da `hazır` yazınca tarayıcıda <http://localhost:8080> adresini açın. İsterseniz terminale de yazabilirsiniz, ikisi aynı konuşmayı paylaşır. Port doluysa `main.jcm` içindeki `UiArtifact(8080)` sayısını değiştirin. İlk çalıştırma bağımlılıkları indirir.
+### Gemini'yi açmak (isteğe bağlı)
 
-## Görevler
+Uygulama anahtarı `GEMINI_API_KEY` ortam değişkeninden okur. Uygulamayı aynı terminalde başlatın:
 
-- Gemini bağlantısı, parça tablosu, senaryo testleri ve sunum: [ARKADAS_GOREVLERI.md](ARKADAS_GOREVLERI.md)
-- Arayüz tarifi: [docs/ARAYUZ.md](docs/ARAYUZ.md)
-
-## Ortak sözleşme
-
-Bu adlar iki tarafın haberi olmadan değişmez.
-
-```text
-Pano:      ekran(Inc), butce(Usd), sure(Gun), besleme(V), haberlesme(Tip), rev(N)
-
-Mesajlar:  tasarla(Rev)
-           parca_bul(Rev, Inc, MinRam, MinGuc)
-           cozum(Rev, Parcalar, Maliyet, Sure)
-           cozum_yok(Rev, Neden, Deger)
-           oneri(Rev, Inc, Parcalar, Maliyet, Sure)
-           alternatif(Rev, Inc, Parcalar, Maliyet, Sure)
-           Tasarım ajanı cozum_yok mesajını gereksinim ajanına da iletir, alternatif varsa ardından yollar.
-           alternatif_yok(Rev)   hiçbir küçük ekran da uymadı
-           tablo_degisti(Surum)   tedarikten gereksinime; tasarım yeni Rev ile yeniden kontrol edilir
-           Neden, parca_sec'in Durum değeridir (metin): "butce_asimi", "sure_asimi", "parca_yok"
-
-Moise:     src/org/fizibilite.xml. Roller: gereksinim_sorumlusu, tasarimci, tedarikci
-           Hedef sırası: gereksinim_topla, sinirlari_belirle, parca_sec, onay_al, rapor_ver
-           Rev 1'i sinirlari_belirle yükümlülüğü başlatır; sonraki Rev'ler tasarla(Rev) mesajıyla yürür
-
-Kullanıcı: mesaj(Metin) sinyali   (TerminalArtifact ve UiArtifact'ten gelir)
-           goster(Metin), dinle   (TerminalArtifact)
-
-Dil:       anla(Metin, -Niyet, -Alanlar)   Niyet: "bilgi", "onay", "ret", "anlasilmadi"
-           anla_kuralli(Metin, -Niyet, -Alanlar)   dil modelini kullanmaz
-           soru_yaz(Sorular, -Metin), gerekce_yaz(Veriler, -Metin)   model yoksa gerekçe boştur
-           Model hata verirse operasyon failed("gemini_hatasi") ile biter, gereksinim ajanı yedeğe geçer
-           Alanlar: [["ekran", 4.3], ["butce", 50]]; adlar: kullanim, ekran, butce, sure, besleme, haberlesme
-
-Hesap:     hesapla_ram(Gen, Yuk, -MinRam)
-           hesapla_guc(KartYuku, -MinGuc)
-
-Katalog:   katalog_surumu(N)   tablo değiştikçe artar; tablo bozuksa katalog_hatasi(Metin) sinyali gelir, eskisi kullanılır
-           ekran_bilgisi(Inc, -Gen, -Yuk, -KartYuku)
-           kucuk_ekran(Inc, -KucukInc)   daha küçüğü yoksa 0
-           parca_sec(Inc, MinRam, MinGuc, Haberlesme, Butce, Sure, -Durum, -Parcalar, -Maliyet, -SureGun)
-           Durum: "uygun", "butce_asimi", "sure_asimi", "parca_yok"   (- ile başlayanlar sonuçtur)
-
-Arayüz:    arayuzu_ac, asama_yaz(Asama), kosullar_yaz(Rev, Butce, Sure), sohbet_yaz(Kim, Metin), rapor_yaz(Metin)
-           olay_yaz(Tur, Metin)   Tur: "bilgi", "hata", "basari"
-           tasarim_yaz(Rev, Inc, MinRam, Parcalar, Maliyet, Sure, Durum)
-           GET /durum, POST /mesaj   (JSON biçimi docs/ARAYUZ.md içinde)
+```bash
+# macOS / Linux
+export GEMINI_API_KEY="anahtarınız"
 ```
 
-## Kurallar
+```powershell
+# Windows PowerShell
+$env:GEMINI_API_KEY="anahtarınız"
+```
 
-- `main` her zaman çalışır kalır, işler ayrı dalda yapılır.
-- Gemini anahtarı `GEMINI_API_KEY` ortam değişkeninden okunur; depoya yazılmaz.
+Anahtarı depoya koymayın. Kullanılan model: `gemini-3.5-flash-lite`.
+
+## Demo
+
+| Adım | Yapılan | Sonuç |
+|---|---|---|
+| 1 | "Fabrika için panel istiyorum" yazın | Ekran boyutu ve bütçe sorulur |
+| 2 | "4,3 inç, bütçem 50 dolar" yazın, önerilen koşulları onaylayın | 38 USD, 14 gün |
+| 3 | "Ekranı 7 inç yapalım" yazın | 57 USD bütçeyi aşar, 5 inç 49 USD önerilir |
+| 4 | 5 inçi onaylayın | Rapor çıkar |
+| 5 | Uygulama açıkken `data/parcalar.csv` içinde DSP02 fiyatını 20'den 23'e çıkarın | 5 inç 52 USD olur, 4,3 inç 38 USD önerilir |
+
+Demodan sonra DSP02 fiyatını yeniden 20 yapın. Gerçek çalıştırmaların sonuçları ve ekran görüntüleri: [docs/test_senaryolari.md](docs/test_senaryolari.md)
+
+## Klasörler
+
+| Yol | İçerik |
+|---|---|
+| `main.jcm` | Ajanları, ortamı ve organizasyonu başlatan dosya |
+| `src/agt/` | Üç ajanın planları (Jason) |
+| `src/env/hmi/` | Artifact'lar, hesaplar ve Gemini bağlantısı (Java) |
+| `src/org/fizibilite.xml` | Roller, hedefler ve yükümlülükler (Moise) |
+| `src/resources/index.html` | Web arayüzü |
+| `src/test/` | Otomatik testler |
+| `data/parcalar.csv` | 12 parçalık örnek tablo |
+| `docs/` | [Ajan ve artifact sözleşmesi](docs/SOZLESME.md), [arayüz tarifi](docs/ARAYUZ.md), [senaryo testleri](docs/test_senaryolari.md) |
+
+## Sınırlar
+
+- Parça tablosundaki fiyatlar, teslim süreleri ve donanım değerleri demo amaçlıdır.
+- Katalogda yalnızca 4,3, 5 ve 7 inç ekran vardır.
+- `AkisTest` gerçek tabloyu kullanır; fiyatlar değişirse testteki tutarlar da güncellenmelidir.
+- Windows terminalinden yazılan "ı" harfi bozuk geçebilir, mesajları tarayıcıdan yazın.
+
+## Ekip
+
+- **Berkay Uygur** ([@uygurberkay](https://github.com/uygurberkay)): ajanlar, artifact'lar, Moise organizasyonu ve web arayüzü
+- **Didem** ([@DidemMug](https://github.com/DidemMug)): Gemini bağlantısı ve senaryo testleri
