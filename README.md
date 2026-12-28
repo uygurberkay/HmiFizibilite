@@ -3,7 +3,7 @@
 HMI kartının fizibilite aşamasında tasarımcıya destek olan JaCaMo + Gemini uygulaması.
 Gemini kullanıcıyı anlar ve metin yazar; kararları üç BDI ajanı kurallarla verir.
 
-**Durum:** Akış tarayıcıda ve terminalde uçtan uca çalışıyor: gereksinim → tasarım → tedarik → öneri → onay → rapor. Bütçe veya süre aşılırsa tasarım ajanı bir küçük ekranı kendisi dener. Uygulama açıkken `data/parcalar.csv` değişirse tasarım kendiliğinden yeniden kontrol edilir. İlk tasarımın adımlarını Moise organizasyonu sıraya koyar. Gemini henüz bağlı değil; hata verince yedeğe geçen ajan planları hazır.
+**Durum:** Akış tarayıcıda ve terminalde uçtan uca çalışıyor: gereksinim → tasarım → tedarik → öneri → onay → rapor. Bütçe veya süre aşılırsa tasarım ajanı bir küçük ekranı kendisi dener. Uygulama açıkken `data/parcalar.csv` değişirse tasarım kendiliğinden yeniden kontrol edilir. İlk tasarımın adımlarını Moise organizasyonu sıraya koyar. Gemini (`gemini-3.5-flash-lite`) `GEMINI_API_KEY` tanımlıysa kullanılır; anahtar yoksa veya Gemini hata verirse kurallı çözümleyici devreye girer.
 
 ## Çalıştırma
 
@@ -72,4 +72,4 @@ Arayüz:    arayuzu_ac, asama_yaz(Asama), kosullar_yaz(Rev, Butce, Sure), sohbet
 ## Kurallar
 
 - `main` her zaman çalışır kalır, işler ayrı dalda yapılır.
-- Gemini anahtarı `GEMINI_API_KEY` ortam değişkeninden okunacak; depoya yazılmaz.
+- Gemini anahtarı `GEMINI_API_KEY` ortam değişkeninden okunur; depoya yazılmaz.
