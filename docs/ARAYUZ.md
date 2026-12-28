@@ -1,24 +1,20 @@
-# Demo arayüzü
+# Web arayüzü
 
-Tek dosya oluştur: `src/resources/index.html`. HTML, CSS ve JavaScript aynı dosyada olsun. Kütüphane, CDN veya internet bağlantısı kullanma.
+Arayüz tek dosyadır: `src/resources/index.html`. Kütüphane veya internet bağlantısı kullanmaz.
 
-**Düzen:**
+- **Sohbet:** mesajlar, yazı kutusu ve onay beklenirken Onayla / Reddet düğmeleri.
+- **Ajan olayları:** hangi ajanın ne yaptığı, sırayla.
+- **Tasarım karşılaştırması:** her tasarım bir sütun: ekran, işlemci, güç kaynağı, RAM ihtiyacı, maliyet / bütçe, teslim süresi ve sonuç.
+- **Rapor:** onaylanan tasarımın özeti ve gerekçesi.
 
-- Sol: **Sohbet.** Mesajlar, yazı kutusu ve Gönder düğmesi. Onay beklenirken Onayla ve Reddet düğmeleri.
-- Sağ: **Ajan olayları.** Hangi ajanın ne yaptığı, sırayla. Hatalar kırmızı, başarılar yeşil. Renge ek olarak "Hata" veya "Başarılı" yazısı da olsun.
-- Alt: **Tasarım karşılaştırması.** Her tasarım bir sütun: ekran, işlemci, güç kaynağı, RAM ihtiyacı, maliyet / bütçe, teslim süresi, uygun olup olmadığı.
-- Rapor geldiğinde en altta görünsün.
-
-Görünüm sade ve açık renkli olsun. Yazılar projeksiyonda okunacak kadar büyük olsun (en az 16 px). Metinler Türkçe olsun.
-
-**Sunucuyla konuşma:**
+## Sunucuyla konuşma
 
 | İstek | Ne zaman |
 |---|---|
 | `GET /durum` | Saniyede bir, ekranı güncellemek için |
 | `POST /mesaj`, gövde `{"metin":"..."}` | Kullanıcı mesaj gönderdiğinde |
 
-Onayla düğmesi `POST /mesaj` ile `Onaylıyorum`, Reddet düğmesi `Reddediyorum` metnini gönderir. `/mesaj` yanıtının gövdesini kullanma, yeni durum `/durum`dan gelir.
+Onayla düğmesi `Onaylıyorum`, Reddet düğmesi `Reddediyorum` metnini gönderir. Yeni durum `/durum` yanıtından okunur.
 
 `GET /durum` şu JSON'u döndürür:
 
@@ -56,23 +52,6 @@ Onayla düğmesi `POST /mesaj` ile `Onaylıyorum`, Reddet düğmesi `Reddediyoru
 - `rapor`: düz metin, satırlar `\n` ile ayrılır.
 - `butce_usd`, `sure_limiti_gun` ve `rapor` boş (`null`) olabilir. Listeler boş olabilir.
 
-**Örnek modu:** Uygulamayı çalıştırmadan sayfaya bakmak için. Sayfa `index.html?ornek=1` ile açılırsa sunucuya bağlanmasın. Üstte "Örnek veri" yazısı ve bir "Sonraki sahne" düğmesi göstersin. Sahneler:
+## Örnek modu
 
-1. Kullanıcı yalnızca "Fabrika için panel istiyorum" yazmış. Asistan ekranı ve bütçeyi soruyor (`bilgi_bekliyor`).
-2. 4,3 inç tasarım 38 USD, onay bekleniyor.
-3. Yukarıdaki JSON: 7 inç bütçeyi aşıyor, 5 inç öneriliyor.
-4. 5 inç onaylanmış, kısa rapor görünüyor (`tamamlandi`).
-
-**Dikkat:**
-
-- Sunucudan gelen metinleri `textContent` ile yaz, `innerHTML` kullanma.
-- Saniyede bir güncelleme, kullanıcının yazı kutusuna yazdığını silmesin.
-- Sunucuya ulaşılamazsa sayfa bozulmasın, "Bağlantı bekleniyor" yazsın.
-- Boş mesaj gönderilmesin. Enter tuşu da mesajı göndersin.
-
-**Bitti sayılması için:**
-
-- [ ] Dosya tarayıcıda `?ornek=1` ile açılıyor, dört sahne de doğru görünüyor.
-- [ ] `?ornek=1` olmadan açılınca "Bağlantı bekleniyor" yazıyor.
-- [ ] Tarayıcı konsolunda JavaScript kod hatası yok. Sunucu kapalıyken görünen bağlantı hataları normal.
-- [ ] Dört sahnenin ekran görüntüsü alındı.
+`index.html?ornek=1` sunucuya bağlanmadan örnek veri gösterir. "Sonraki sahne" düğmesi dört sahne arasında geçer: eksik bilgi sorusu, 4,3 inç öneri, 7 inçten 5 inçe yeniden planlama ve onaylanan rapor.
