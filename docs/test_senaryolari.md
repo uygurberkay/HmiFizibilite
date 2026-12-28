@@ -18,3 +18,29 @@ Senaryo 5'ten sonra DSP02 fiyatı yeniden 20 yapıldı.
 
 - Test sırasında terminalden de mesaj gitti. Bu yüzden senaryo 3'ten ve 6'dan önce 4,3 inç tasarım onaylanmış durumdaydı.
 - Windows terminalinden yazılan "ı" harfi sohbete bozuk geçti ("onayl�yorum"). Gemini mesajı yine de onay olarak anladı. Tarayıcıdan yazılan mesajlarda sorun görülmedi.
+
+## Ekran görüntüleri
+
+### Senaryo 1: Eksik bilgi soruluyor
+
+![Senaryo 1](ekranlar/senaryo1.jpg)
+
+### Senaryo 2: 4,3 inç: 38 USD, 14 gün
+
+![Senaryo 2](ekranlar/senaryo2.jpg)
+
+### Senaryo 3: 7 inç bütçeyi aşıyor, 5 inç öneriliyor
+
+![Senaryo 3](ekranlar/senaryo3.jpg)
+
+### Senaryo 4: 5 inç onaylandı, rapor çıktı
+
+![Senaryo 4](ekranlar/senaryo4.jpg)
+
+### Senaryo 5: Fiyat değişti, 4,3 inç öneriliyor
+
+![Senaryo 5](ekranlar/senaryo5.jpg)
+
+### Senaryo 6: 30 USD bütçeye uyan çözüm yok
+
+![Senaryo 6](ekranlar/senaryo6.jpg)
