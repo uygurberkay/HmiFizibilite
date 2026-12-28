@@ -20,7 +20,11 @@ public class LlmArtifact extends Artifact {
 
     /** Dil modeli kullanılmayacaksa null döner. Gemini buraya bağlanacak (Görev 2). */
     DilModeli modelAc() {
+        String apiKey = System.getenv("GEMINI_API_KEY");
+    if (apiKey == null || apiKey.isBlank()) {
         return null;
+    }
+    return new GeminiIstemcisi(apiKey);
     }
 
     /** alanlar: [["ekran", 4.3], ["butce", 50]] biçiminde, yalnızca cümlede geçenler. */
