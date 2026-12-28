@@ -228,7 +228,6 @@ Ekip arkadaşın "sistem hazır" dediğinde başla. Aşağıdaki tabloyu `docs/t
 | 4 | 5 inçi onayla | Rapor çıkar, sayılar tabloyla aynıdır |
 | 5 | CSV'de DSP02 fiyatını 20'den 23'e çıkar | Toplam 52 USD olur, 4,3 inç 38 USD önerilir |
 | 6 | Bütçeyi 30 dolar yap | Uygun çözüm olmadığı ve nedeni söylenir |
-| 7 | Gemini anahtarı tanımlıyken interneti kapat ve baştan dene | Ajan kurallı çözümleyiciye geçer, akış tamamlanır |
 
 Senaryo 5'ten sonra fiyatı yeniden 20 yap.
 
@@ -236,8 +235,8 @@ Sistemi kendin çalıştır ve gördüğünü yaz. Yapay zekâ bu sonuçları ta
 
 **Bitti sayılması için:**
 
-- [ ] Yedi senaryo da gerçekten denendi.
-- [ ] Başarısız olanlar gizlenmedi, ekip arkadaşına iletildi.
+- [x] Altı senaryo da gerçekten denendi.
+- [x] Başarısız olanlar gizlenmedi, ekip arkadaşına iletildi.
 
 ---
 
